@@ -9,9 +9,9 @@ from .captable_interfaces import (
 )
 
 __all__ = [
-    'IShareholderEntity',
-    'IShareClassEntity',
-    'IFundingRoundEntity',
-    'ICapTableCalculator',
-    'ICapTableValidator',
+    "IShareholderEntity",
+    "IShareClassEntity",
+    "IFundingRoundEntity",
+    "ICapTableCalculator",
+    "ICapTableValidator",
 ]

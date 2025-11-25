@@ -1,7 +1,7 @@
 """Database storage for CashCow entities."""
 
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -25,7 +25,7 @@ Base = declarative_base()
 class EntityRecord(Base):
     """SQLite table for storing entities."""
 
-    __tablename__ = 'entities'
+    __tablename__ = "entities"
 
     id = Column(Integer, primary_key=True)
     type = Column(String, nullable=False, index=True)
@@ -34,8 +34,8 @@ class EntityRecord(Base):
     end_date = Column(Date, nullable=True, index=True)
     file_path = Column(String, nullable=False, unique=True)
     data = Column(JSON, nullable=False)  # Full entity data as JSON
-    created_at = Column(Date, default=datetime.utcnow)
-    updated_at = Column(Date, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(Date, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(Date, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
 
 class EntityStore:
@@ -82,7 +82,7 @@ class EntityStore:
                     with open(yaml_file) as f:
                         data = yaml.safe_load(f)
 
-                    if data and isinstance(data, dict) and 'type' in data:
+                    if data and isinstance(data, dict) and "type" in data:
                         # Create entity to validate data
                         entity = create_entity(data)
 
@@ -93,7 +93,7 @@ class EntityStore:
                             start_date=entity.start_date,
                             end_date=entity.end_date,
                             file_path=str(yaml_file),
-                            data=json.loads(entity.model_dump_json())
+                            data=json.loads(entity.model_dump_json()),
                         )
                         session.add(record)
                         count += 1
@@ -125,32 +125,29 @@ class EntityStore:
             query = session.query(EntityRecord)
 
             if filters:
-                if 'type' in filters:
-                    query = query.filter(EntityRecord.type == filters['type'])
+                if "type" in filters:
+                    query = query.filter(EntityRecord.type == filters["type"])
 
-                if 'active_on' in filters:
-                    active_date = filters['active_on']
+                if "active_on" in filters:
+                    active_date = filters["active_on"]
                     if isinstance(active_date, str):
                         active_date = date.fromisoformat(active_date)
 
                     query = query.filter(
                         EntityRecord.start_date <= active_date,
-                        (EntityRecord.end_date.is_(None)) |
-                        (EntityRecord.end_date >= active_date)
+                        (EntityRecord.end_date.is_(None)) | (EntityRecord.end_date >= active_date),
                     )
 
-                if 'name_contains' in filters:
-                    query = query.filter(
-                        EntityRecord.name.contains(filters['name_contains'])
-                    )
+                if "name_contains" in filters:
+                    query = query.filter(EntityRecord.name.contains(filters["name_contains"]))
 
             results = []
             for record in query.all():
                 entity = create_entity(record.data)
 
                 # Additional filtering for tags if needed
-                if filters and 'tags' in filters:
-                    filter_tags = set(filters['tags'])
+                if filters and "tags" in filters:
+                    filter_tags = set(filters["tags"])
                     entity_tags = set(entity.tags)
                     if not filter_tags.intersection(entity_tags):
                         continue
@@ -169,16 +166,18 @@ class EntityStore:
         Returns:
             Entity if found, None otherwise
         """
-        filters = {'name_contains': name}
+        filters = {"name_contains": name}
         if entity_type:
-            filters['type'] = entity_type
+            filters["type"] = entity_type
 
         results = self.query(filters)
         if results and results[0].name == name:
             return results[0]
         return None
 
-    def get_active_entities(self, as_of_date: date, entity_type: Optional[str] = None) -> List[BaseEntity]:
+    def get_active_entities(
+        self, as_of_date: date, entity_type: Optional[str] = None
+    ) -> List[BaseEntity]:
         """Get all active entities as of a specific date.
 
         Args:
@@ -188,9 +187,9 @@ class EntityStore:
         Returns:
             List of active entities
         """
-        filters = {'active_on': as_of_date}
+        filters = {"active_on": as_of_date}
         if entity_type:
-            filters['type'] = entity_type
+            filters["type"] = entity_type
         return self.query(filters)
 
     def add_entity(self, entity: BaseEntity, file_path: Optional[str] = None) -> int:
@@ -217,7 +216,7 @@ class EntityStore:
                 start_date=entity.start_date,
                 end_date=entity.end_date,
                 file_path=file_path,
-                data=json.loads(entity.model_dump_json())
+                data=json.loads(entity.model_dump_json()),
             )
             session.add(record)
             session.commit()
@@ -240,7 +239,7 @@ class EntityStore:
         Returns:
             List of entities of specified type
         """
-        return self.query({'type': entity_type})
+        return self.query({"type": entity_type})
 
     def get_entities_by_tags(self, tags: List[str]) -> List[BaseEntity]:
         """Get entities by tags.
@@ -251,7 +250,7 @@ class EntityStore:
         Returns:
             List of entities matching tags
         """
-        return self.query({'tags': tags})
+        return self.query({"tags": tags})
 
     def update_entity(self, entity: BaseEntity) -> None:
         """Update an existing entity in the store.
@@ -261,17 +260,18 @@ class EntityStore:
         """
         with self.Session() as session:
             # Find existing record by name and type
-            record = session.query(EntityRecord).filter(
-                EntityRecord.name == entity.name,
-                EntityRecord.type == entity.type
-            ).first()
+            record = (
+                session.query(EntityRecord)
+                .filter(EntityRecord.name == entity.name, EntityRecord.type == entity.type)
+                .first()
+            )
 
             if record:
                 # Update the record
                 record.start_date = entity.start_date
                 record.end_date = entity.end_date
                 record.data = json.loads(entity.model_dump_json())
-                record.updated_at = datetime.utcnow().date()
+                record.updated_at = datetime.now(timezone.utc).date()
                 session.commit()
             else:
                 # Entity doesn't exist, add it
@@ -288,9 +288,7 @@ class EntityStore:
             True if entity was deleted, False if not found
         """
         with self.Session() as session:
-            query = session.query(EntityRecord).filter(
-                EntityRecord.name == entity_name
-            )
+            query = session.query(EntityRecord).filter(EntityRecord.name == entity_name)
 
             if entity_type:
                 query = query.filter(EntityRecord.type == entity_type)

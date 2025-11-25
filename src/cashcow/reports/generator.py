@@ -921,7 +921,7 @@ class ReportGenerator:
         expense_cols = [col for col in df.columns if col.startswith('expense_')]
         if expense_cols:
             # Group by category and show stacked bar
-            quarterly_data = df.set_index('period_date').resample('Q')[expense_cols].sum()
+            quarterly_data = df.set_index('period_date').resample('QE')[expense_cols].sum()
             quarterly_data.plot(kind='bar', stacked=True, ax=ax2,
                               figsize=(10, 6), colormap='Reds')
             ax2.set_title('Quarterly Burn Rate by Category')

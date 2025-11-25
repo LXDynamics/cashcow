@@ -103,7 +103,7 @@ class EntityValidator:
             return result
 
         # Check required top-level fields
-        required_fields = ['type', 'name', 'start_date']
+        required_fields = ["type", "name", "start_date"]
         for field in required_fields:
             if field not in data:
                 result.add_error(f"Missing required field: {field}")
@@ -111,8 +111,8 @@ class EntityValidator:
         if not result.is_valid:
             return result
 
-        result.entity_type = data.get('type')
-        result.entity_name = data.get('name')
+        result.entity_type = data.get("type")
+        result.entity_name = data.get("name")
 
         # Try to create entity to validate structure
         try:
@@ -121,7 +121,7 @@ class EntityValidator:
             return self.validate_entity(entity)
         except ValidationError as e:
             for error in e.errors():
-                field = " -> ".join(str(x) for x in error['loc'])
+                field = " -> ".join(str(x) for x in error["loc"])
                 result.add_error(f"{field}: {error['msg']}")
         except Exception as e:
             result.add_error(f"Unexpected error: {str(e)}")
@@ -154,14 +154,14 @@ class EntityValidator:
 
         # Check for reasonable date ranges
         if entity.end_date:
-            duration_years = (entity.end_date.year - entity.start_date.year)
+            duration_years = entity.end_date.year - entity.start_date.year
             if duration_years > 10:
                 result.add_warning(f"Duration of {duration_years} years seems unusually long")
 
     def _validate_business_rules(self, entity: BaseEntity, result: ValidationResult) -> None:
         """Validate general business rules."""
         # Check for reasonable monetary values
-        monetary_fields = ['salary', 'amount', 'cost', 'monthly_cost', 'total_budget']
+        monetary_fields = ["salary", "amount", "cost", "monthly_cost", "total_budget"]
         for field in monetary_fields:
             value = getattr(entity, field, None)
             if value is not None:
@@ -171,17 +171,19 @@ class EntityValidator:
                     result.add_warning(f"{field} seems unusually large: ${value:,.2f}")
 
         # Check percentage fields
-        percentage_fields = ['overhead_multiplier', 'completion_percentage', 'indirect_cost_rate']
+        percentage_fields = ["overhead_multiplier", "completion_percentage", "indirect_cost_rate"]
         for field in percentage_fields:
             value = getattr(entity, field, None)
             if value is not None:
-                if field == 'overhead_multiplier':
+                if field == "overhead_multiplier":
                     if value < 1.0 or value > 5.0:
-                        result.add_warning(f"Overhead multiplier {value} is outside typical range (1.0-5.0)")
-                elif field == 'completion_percentage':
+                        result.add_warning(
+                            f"Overhead multiplier {value} is outside typical range (1.0-5.0)"
+                        )
+                elif field == "completion_percentage":
                     if value < 0 or value > 100:
                         result.add_error(f"Completion percentage must be 0-100: {value}")
-                elif field == 'indirect_cost_rate':
+                elif field == "indirect_cost_rate":
                     if value < 0 or value > 1.0:
                         result.add_error(f"Indirect cost rate must be 0-1.0: {value}")
 
@@ -220,9 +222,11 @@ class EntityValidator:
         """Validate grant-specific rules."""
         # Check payment schedule consistency
         if grant.payment_schedule:
-            total_scheduled = sum(p.get('amount', 0) for p in grant.payment_schedule)
+            total_scheduled = sum(p.get("amount", 0) for p in grant.payment_schedule)
             if abs(total_scheduled - grant.amount) > 1000:  # Allow for small rounding
-                result.add_error(f"Payment schedule total ${total_scheduled:,.2f} doesn't match grant amount ${grant.amount:,.2f}")
+                result.add_error(
+                    f"Payment schedule total ${total_scheduled:,.2f} doesn't match grant amount ${grant.amount:,.2f}"
+                )
 
         # Check milestones
         if grant.milestones and grant.payment_schedule:
@@ -237,7 +241,9 @@ class EntityValidator:
         if investment.pre_money_valuation and investment.post_money_valuation:
             expected_post = investment.pre_money_valuation + investment.amount
             if abs(investment.post_money_valuation - expected_post) > 100000:
-                result.add_warning("Post-money valuation doesn't match pre-money + investment amount")
+                result.add_warning(
+                    "Post-money valuation doesn't match pre-money + investment amount"
+                )
 
         # Check share math
         if all([investment.amount, investment.post_money_valuation, investment.share_price]):
@@ -251,16 +257,22 @@ class EntityValidator:
         if project.budget_categories:
             total_budget_categories = sum(project.budget_categories.values())
             if abs(total_budget_categories - project.total_budget) > 1000:
-                result.add_error(f"Budget categories sum ${total_budget_categories:,.2f} doesn't match total budget ${project.total_budget:,.2f}")
+                result.add_error(
+                    f"Budget categories sum ${total_budget_categories:,.2f} doesn't match total budget ${project.total_budget:,.2f}"
+                )
 
         # Check milestone budget consistency
         if project.milestones:
-            milestone_budget = sum(m.get('budget', 0) for m in project.milestones if 'budget' in m)
-            if milestone_budget > 0 and milestone_budget > project.total_budget * 1.1:  # 10% tolerance
-                result.add_warning(f"Milestone budgets ${milestone_budget:,.2f} exceed project budget")
+            milestone_budget = sum(m.get("budget", 0) for m in project.milestones if "budget" in m)
+            if (
+                milestone_budget > 0 and milestone_budget > project.total_budget * 1.1
+            ):  # 10% tolerance
+                result.add_warning(
+                    f"Milestone budgets ${milestone_budget:,.2f} exceed project budget"
+                )
 
         # Check completion vs status
-        if project.completion_percentage == 100 and project.status != 'completed':
+        if project.completion_percentage == 100 and project.status != "completed":
             result.add_warning("Project is 100% complete but status is not 'completed'")
 
 
@@ -308,7 +320,7 @@ class ReferentialValidator:
                     result.add_error(f"Team member '{member_name}' not found in entities")
                 else:
                     member_entity = self.entity_by_name[member_name]
-                    if member_entity.type != 'employee':
+                    if member_entity.type != "employee":
                         result.add_error(f"Team member '{member_name}' is not an employee")
 
         # Check project dependencies
@@ -344,7 +356,9 @@ def validate_entity_data(data: Dict[str, Any]) -> ValidationResult:
     return validator.validate_data_dict(data)
 
 
-def validate_entities(entities: List[BaseEntity]) -> Tuple[List[ValidationResult], List[ValidationResult]]:
+def validate_entities(
+    entities: List[BaseEntity],
+) -> Tuple[List[ValidationResult], List[ValidationResult]]:
     """Validate a list of entities with referential integrity.
 
     Args:

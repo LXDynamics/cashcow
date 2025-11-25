@@ -4,13 +4,9 @@ Mock implementation for development.
 """
 
 import uuid
-import os
-from datetime import date
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import JSONResponse
-import yaml
 
 # Create router
 router = APIRouter(prefix="/entities", tags=["entities"])
@@ -31,11 +27,11 @@ MOCK_ENTITIES = [
         "extra_fields": {
             "overhead_multiplier": 1.4,
             "equity_eligible": True,
-            "department": "Executive"
-        }
+            "department": "Executive",
+        },
     },
     {
-        "id": "emp2", 
+        "id": "emp2",
         "type": "employee",
         "name": "Jane Doe",
         "start_date": "2024-02-01",
@@ -48,8 +44,8 @@ MOCK_ENTITIES = [
         "extra_fields": {
             "overhead_multiplier": 1.3,
             "equity_eligible": True,
-            "department": "Engineering"
-        }
+            "department": "Engineering",
+        },
     },
     {
         "id": "grant1",
@@ -65,12 +61,12 @@ MOCK_ENTITIES = [
         "extra_fields": {
             "program": "SBIR",
             "indirect_cost_rate": 0.25,
-            "grant_number": "IIP-2345678"
-        }
+            "grant_number": "IIP-2345678",
+        },
     },
     {
         "id": "facility1",
-        "type": "facility", 
+        "type": "facility",
         "name": "Main Office",
         "start_date": "2024-01-01",
         "end_date": None,
@@ -79,16 +75,12 @@ MOCK_ENTITIES = [
         "tags": ["office"],
         "notes": "Primary office location with conference rooms and lab space",
         "is_active": True,
-        "extra_fields": {
-            "size_sqft": 5000,
-            "facility_type": "office",
-            "utilities_monthly": 1200
-        }
+        "extra_fields": {"size_sqft": 5000, "facility_type": "office", "utilities_monthly": 1200},
     },
     {
         "id": "project1",
         "type": "project",
-        "name": "Advanced Rocket Engine Development", 
+        "name": "Advanced Rocket Engine Development",
         "start_date": "2024-01-01",
         "end_date": "2025-12-31",
         "total_budget": 1000000,
@@ -99,23 +91,25 @@ MOCK_ENTITIES = [
         "extra_fields": {
             "completion_percentage": 25,
             "priority": "high",
-            "project_manager": "John Smith"
-        }
-    }
+            "project_manager": "John Smith",
+        },
+    },
 ]
+
 
 def get_current_user():
     """Mock user for development."""
     return {"user_id": "dev-user", "username": "developer"}
 
+
 @router.get("/")
 async def list_entities(
     page: int = Query(1, ge=1, description="Page number"),
-    per_page: int = Query(50, ge=1, le=200, description="Items per page"),  
+    per_page: int = Query(50, ge=1, le=200, description="Items per page"),
     type: Optional[str] = Query(None, description="Filter by entity type"),
     active_only: bool = Query(False, description="Only return active entities"),
     search: Optional[str] = Query(None, description="Search in entity names"),
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user),
 ):
     """
     List all entities with pagination and filtering.
@@ -123,101 +117,81 @@ async def list_entities(
     try:
         # Start with all entities
         entities = MOCK_ENTITIES.copy()
-        
+
         # Apply filters
         if type:
             entities = [e for e in entities if e["type"] == type]
-            
+
         if active_only:
             entities = [e for e in entities if e["is_active"]]
-            
+
         if search:
             search_lower = search.lower()
             entities = [e for e in entities if search_lower in e["name"].lower()]
-        
+
         # Calculate pagination
         total = len(entities)
         start_idx = (page - 1) * per_page
         end_idx = start_idx + per_page
         paginated_entities = entities[start_idx:end_idx]
-        
+
         return {
             "success": True,
             "data": paginated_entities,
             "total": total,
             "page": page,
             "per_page": per_page,
-            "total_pages": (total + per_page - 1) // per_page
+            "total_pages": (total + per_page - 1) // per_page,
         }
-        
+
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to load entities: {str(e)}"
+            detail=f"Failed to load entities: {str(e)}",
         )
 
 
 @router.get("/{entity_id}")
-async def get_entity(
-    entity_id: str,
-    current_user: dict = Depends(get_current_user)
-):
+async def get_entity(entity_id: str, current_user: dict = Depends(get_current_user)):
     """
     Get a specific entity by ID.
     """
     entity = next((e for e in MOCK_ENTITIES if e["id"] == entity_id), None)
     if not entity:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Entity with ID {entity_id} not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Entity with ID {entity_id} not found"
         )
-    
-    return {
-        "success": True,
-        "data": entity
-    }
+
+    return {"success": True, "data": entity}
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
-async def create_entity(
-    entity_data: dict,
-    current_user: dict = Depends(get_current_user)
-):
+async def create_entity(entity_data: dict, current_user: dict = Depends(get_current_user)):
     """
     Create a new entity.
     """
     try:
         # Generate new ID
         entity_id = str(uuid.uuid4())[:8]
-        
+
         # Create new entity
-        new_entity = {
-            "id": entity_id,
-            "is_active": True,
-            **entity_data
-        }
-        
+        new_entity = {"id": entity_id, "is_active": True, **entity_data}
+
         # Add to mock data (in a real implementation, this would save to database)
         MOCK_ENTITIES.append(new_entity)
-        
-        return {
-            "success": True,
-            "data": new_entity,
-            "message": "Entity created successfully"
-        }
-        
+
+        return {"success": True, "data": new_entity, "message": "Entity created successfully"}
+
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create entity: {str(e)}"
+            detail=f"Failed to create entity: {str(e)}",
         )
 
 
 @router.put("/{entity_id}")
 async def update_entity(
-    entity_id: str,
-    update_data: dict,
-    current_user: dict = Depends(get_current_user)
+    entity_id: str, update_data: dict, current_user: dict = Depends(get_current_user)
 ):
     """
     Update an existing entity.
@@ -226,32 +200,28 @@ async def update_entity(
     entity_index = next((i for i, e in enumerate(MOCK_ENTITIES) if e["id"] == entity_id), None)
     if entity_index is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Entity with ID {entity_id} not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Entity with ID {entity_id} not found"
         )
-    
+
     try:
         # Update entity
         MOCK_ENTITIES[entity_index].update(update_data)
-        
+
         return {
             "success": True,
             "data": MOCK_ENTITIES[entity_index],
-            "message": "Entity updated successfully"
+            "message": "Entity updated successfully",
         }
-        
+
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to update entity: {str(e)}"
+            detail=f"Failed to update entity: {str(e)}",
         )
 
 
 @router.delete("/{entity_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_entity(
-    entity_id: str,
-    current_user: dict = Depends(get_current_user)
-):
+async def delete_entity(entity_id: str, current_user: dict = Depends(get_current_user)):
     """
     Delete an entity.
     """
@@ -259,25 +229,22 @@ async def delete_entity(
     entity_index = next((i for i, e in enumerate(MOCK_ENTITIES) if e["id"] == entity_id), None)
     if entity_index is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Entity with ID {entity_id} not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Entity with ID {entity_id} not found"
         )
-    
+
     try:
         # Remove entity
         MOCK_ENTITIES.pop(entity_index)
-        
+
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to delete entity: {str(e)}"
+            detail=f"Failed to delete entity: {str(e)}",
         )
 
 
 @router.get("/types/available")
-async def get_entity_types(
-    current_user: dict = Depends(get_current_user)
-):
+async def get_entity_types(current_user: dict = Depends(get_current_user)):
     """
     Get information about available entity types.
     """
@@ -291,10 +258,10 @@ async def get_entity_types(
             "example": {
                 "type": "employee",
                 "name": "John Doe",
-                "start_date": "2024-01-01", 
+                "start_date": "2024-01-01",
                 "salary": 75000,
-                "position": "Software Engineer"
-            }
+                "position": "Software Engineer",
+            },
         },
         {
             "type": "grant",
@@ -307,12 +274,12 @@ async def get_entity_types(
                 "name": "SBIR Phase I",
                 "start_date": "2024-01-01",
                 "amount": 100000,
-                "agency": "NASA"
-            }
+                "agency": "NASA",
+            },
         },
         {
             "type": "project",
-            "display_name": "Project", 
+            "display_name": "Project",
             "description": "Development projects and initiatives",
             "required_fields": ["name", "start_date", "total_budget"],
             "optional_fields": ["status", "priority", "completion_percentage"],
@@ -321,8 +288,8 @@ async def get_entity_types(
                 "name": "New Product Development",
                 "start_date": "2024-01-01",
                 "total_budget": 50000,
-                "status": "planned"
-            }
+                "status": "planned",
+            },
         },
         {
             "type": "facility",
@@ -335,12 +302,9 @@ async def get_entity_types(
                 "name": "Main Office",
                 "start_date": "2024-01-01",
                 "monthly_cost": 5000,
-                "location": "San Francisco, CA"
-            }
-        }
+                "location": "San Francisco, CA",
+            },
+        },
     ]
-    
-    return {
-        "success": True,
-        "data": entity_types
-    }
+
+    return {"success": True, "data": entity_types}

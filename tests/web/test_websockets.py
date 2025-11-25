@@ -2,11 +2,10 @@
 Tests for WebSocket functionality.
 """
 
-import asyncio
 import json
+
 import pytest
 from fastapi.testclient import TestClient
-from fastapi.websockets import WebSocketDisconnect
 
 
 class TestWebSocketEndpoints:
@@ -42,11 +41,11 @@ class TestWebSocketEndpoints:
         with test_client.websocket_connect("/ws/status") as websocket:
             # Receive welcome message
             websocket.receive_text()
-            
+
             # Send heartbeat
             heartbeat_msg = {"type": "heartbeat", "timestamp": 1234567890}
             websocket.send_text(json.dumps(heartbeat_msg))
-            
+
             # Should receive heartbeat response
             response = websocket.receive_text()
             message = json.loads(response)
@@ -57,14 +56,11 @@ class TestWebSocketEndpoints:
         with test_client.websocket_connect("/ws/status") as websocket:
             # Skip welcome message
             websocket.receive_text()
-            
+
             # Send subscription request
-            subscribe_msg = {
-                "type": "subscribe",
-                "topic": "kpi_updates"
-            }
+            subscribe_msg = {"type": "subscribe", "topic": "kpi_updates"}
             websocket.send_text(json.dumps(subscribe_msg))
-            
+
             # Should receive subscription confirmation
             response = websocket.receive_text()
             message = json.loads(response)
@@ -75,16 +71,16 @@ class TestWebSocketEndpoints:
         """Test WebSocket unsubscription."""
         with test_client.websocket_connect("/ws/status") as websocket:
             websocket.receive_text()  # Skip welcome
-            
+
             # Subscribe first
             subscribe_msg = {"type": "subscribe", "topic": "test_topic"}
             websocket.send_text(json.dumps(subscribe_msg))
             websocket.receive_text()  # Skip subscription confirmation
-            
+
             # Then unsubscribe
             unsubscribe_msg = {"type": "unsubscribe", "topic": "test_topic"}
             websocket.send_text(json.dumps(unsubscribe_msg))
-            
+
             response = websocket.receive_text()
             message = json.loads(response)
             assert message["type"] == "unsubscribed"
@@ -105,7 +101,7 @@ class TestWebSocketEndpoints:
         response = test_client.get("/api/websockets/stats")
         assert response.status_code == 200
         data = response.json()
-        
+
         assert "total_connections" in data
         assert "total_subscriptions" in data
         assert "topics" in data
@@ -116,15 +112,15 @@ class TestWebSocketEndpoints:
         """Test handling of invalid WebSocket messages."""
         with test_client.websocket_connect("/ws/status") as websocket:
             websocket.receive_text()  # Skip welcome
-            
+
             # Send invalid JSON
             websocket.send_text("invalid json")
-            
+
             # Connection should remain open (server handles gracefully)
             # Send valid message to verify connection is still active
             valid_msg = {"type": "heartbeat", "timestamp": 1234567890}
             websocket.send_text(json.dumps(valid_msg))
-            
+
             response = websocket.receive_text()
             message = json.loads(response)
             assert message["type"] == "heartbeat_ack"
@@ -132,22 +128,22 @@ class TestWebSocketEndpoints:
     def test_multiple_websocket_connections(self, test_client: TestClient):
         """Test multiple simultaneous WebSocket connections."""
         connections = []
-        
+
         try:
             # Create multiple connections
             for i in range(3):
                 ws = test_client.websocket_connect("/ws/status")
                 connection = ws.__enter__()
                 connections.append((ws, connection))
-                
+
                 # Receive welcome message
                 data = connection.receive_text()
                 message = json.loads(data)
                 assert message["type"] == "connected"
-            
+
             # All connections should be independent
             assert len(connections) == 3
-            
+
         finally:
             # Clean up connections
             for ws_context, connection in connections:
@@ -160,12 +156,12 @@ class TestWebSocketEndpoints:
         """Test that WebSocket messages are received in order."""
         with test_client.websocket_connect("/ws/status") as websocket:
             websocket.receive_text()  # Skip welcome
-            
+
             # Send multiple messages rapidly
             for i in range(5):
                 msg = {"type": "test", "sequence": i}
                 websocket.send_text(json.dumps(msg))
-            
+
             # WebSocket should handle all messages
             # (Note: This is a basic test - actual ordering depends on implementation)
 
@@ -173,29 +169,29 @@ class TestWebSocketEndpoints:
         """Test WebSocket connection behavior under load."""
         # This test verifies that the server can handle multiple connections
         # without crashing (basic stress test)
-        
+
         connections = []
         max_connections = 10
-        
+
         try:
             for i in range(max_connections):
                 try:
                     ws = test_client.websocket_connect("/ws/status")
                     connection = ws.__enter__()
                     connections.append((ws, connection))
-                    
+
                     # Just verify connection works
                     data = connection.receive_text()
                     message = json.loads(data)
                     assert message["type"] == "connected"
-                    
-                except Exception as e:
+
+                except Exception:
                     # Some connections might fail under load - that's expected
                     break
-            
+
             # Should have established at least some connections
             assert len(connections) > 0
-            
+
         finally:
             for ws_context, connection in connections:
                 try:
@@ -221,22 +217,22 @@ class TestWebSocketErrorHandling:
         """Test proper handling of WebSocket disconnections."""
         with test_client.websocket_connect("/ws/status") as websocket:
             websocket.receive_text()  # Welcome message
-            
+
             # Send a message then close
             msg = {"type": "test", "data": "disconnect_test"}
             websocket.send_text(json.dumps(msg))
-            
+
             # Close connection (handled by context manager)
 
     def test_websocket_malformed_subscription(self, test_client: TestClient):
         """Test handling of malformed subscription requests."""
         with test_client.websocket_connect("/ws/status") as websocket:
             websocket.receive_text()  # Skip welcome
-            
+
             # Send malformed subscription
             malformed_msg = {"type": "subscribe"}  # Missing topic
             websocket.send_text(json.dumps(malformed_msg))
-            
+
             # Should receive error message or handle gracefully
             try:
                 response = websocket.receive_text()
@@ -251,15 +247,15 @@ class TestWebSocketErrorHandling:
 @pytest.mark.asyncio
 class TestAsyncWebSocket:
     """Test async WebSocket functionality."""
-    
+
     async def test_async_websocket_connection(self, test_app):
         """Test async WebSocket connection."""
         from fastapi.testclient import TestClient
-        
+
         # Note: For real async WebSocket testing, we'd use a different approach
         # This is a simplified test using TestClient
         client = TestClient(test_app)
-        
+
         with client.websocket_connect("/ws/status") as websocket:
             data = websocket.receive_text()
             message = json.loads(data)
@@ -281,44 +277,44 @@ class TestWebSocketPerformance:
     def test_websocket_connection_speed(self, test_client: TestClient):
         """Test WebSocket connection establishment speed."""
         import time
-        
+
         start_time = time.time()
         with test_client.websocket_connect("/ws/status") as websocket:
             websocket.receive_text()  # Welcome message
             end_time = time.time()
-        
+
         connection_time = end_time - start_time
         assert connection_time < 1.0  # Should connect within 1 second
 
     def test_websocket_message_throughput(self, test_client: TestClient):
         """Test WebSocket message throughput."""
         import time
-        
+
         with test_client.websocket_connect("/ws/status") as websocket:
             websocket.receive_text()  # Skip welcome
-            
+
             message_count = 100
             start_time = time.time()
-            
+
             for i in range(message_count):
                 msg = {"type": "throughput_test", "sequence": i}
                 websocket.send_text(json.dumps(msg))
-            
+
             end_time = time.time()
-            
+
             throughput_time = end_time - start_time
             messages_per_second = message_count / throughput_time
-            
+
             # Should handle at least 50 messages per second
             assert messages_per_second > 50
 
     def test_websocket_concurrent_connections_performance(self, test_client: TestClient):
         """Test performance with concurrent WebSocket connections."""
-        import time
         import threading
-        
+        import time
+
         results = []
-        
+
         def create_connection():
             try:
                 start_time = time.time()
@@ -326,24 +322,24 @@ class TestWebSocketPerformance:
                     websocket.receive_text()  # Welcome message
                     end_time = time.time()
                     results.append(end_time - start_time)
-            except Exception as e:
+            except Exception:
                 results.append(None)  # Connection failed
-        
+
         # Create 5 concurrent connections
         threads = []
         for i in range(5):
             thread = threading.Thread(target=create_connection)
             threads.append(thread)
             thread.start()
-        
+
         # Wait for all connections to complete
         for thread in threads:
             thread.join(timeout=5.0)  # 5 second timeout
-        
+
         # Check results
         successful_connections = [r for r in results if r is not None]
         assert len(successful_connections) > 0  # At least some should succeed
-        
+
         # Average connection time should be reasonable
         if successful_connections:
             avg_time = sum(successful_connections) / len(successful_connections)

@@ -14,14 +14,14 @@ from cashcow.storage.yaml_loader import YamlEntityLoader
 class TestYamlEntityLoader:
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
-        self.entities_dir = Path(self.temp_dir) / 'entities'
+        self.entities_dir = Path(self.temp_dir) / "entities"
         self.entities_dir.mkdir(parents=True)
 
         # Create directory structure
-        (self.entities_dir / 'expenses' / 'employees').mkdir(parents=True)
-        (self.entities_dir / 'revenue' / 'grants').mkdir(parents=True)
-        (self.entities_dir / 'revenue' / 'investments').mkdir(parents=True)
-        (self.entities_dir / 'expenses' / 'facilities').mkdir(parents=True)
+        (self.entities_dir / "expenses" / "employees").mkdir(parents=True)
+        (self.entities_dir / "revenue" / "grants").mkdir(parents=True)
+        (self.entities_dir / "revenue" / "investments").mkdir(parents=True)
+        (self.entities_dir / "expenses" / "facilities").mkdir(parents=True)
 
     def tearDown(self):
         shutil.rmtree(self.temp_dir)
@@ -37,15 +37,15 @@ class TestYamlEntityLoader:
         loader = YamlEntityLoader(self.entities_dir)
 
         employee = Employee(
-            type='employee',
-            name='John Doe',
+            type="employee",
+            name="John Doe",
             start_date=date(2024, 1, 1),
             salary=60000,
         )
 
         # Test path generation through save_entity
         path = loader.save_entity(employee)
-        expected = self.entities_dir / 'expenses' / 'employees' / 'john-doe.yaml'
+        expected = self.entities_dir / "expenses" / "employees" / "john-doe.yaml"
         assert path == expected
         self.tearDown()
 
@@ -54,15 +54,15 @@ class TestYamlEntityLoader:
         loader = YamlEntityLoader(self.entities_dir)
 
         grant = Grant(
-            type='grant',
-            name='SBIR Phase I',
+            type="grant",
+            name="SBIR Phase I",
             start_date=date(2024, 1, 1),
             amount=100000,
         )
 
         # Test path generation through save_entity
         path = loader.save_entity(grant)
-        expected = self.entities_dir / 'revenue' / 'grants' / 'sbir-phase-i.yaml'
+        expected = self.entities_dir / "revenue" / "grants" / "sbir-phase-i.yaml"
         assert path == expected
         self.tearDown()
 
@@ -71,11 +71,11 @@ class TestYamlEntityLoader:
         loader = YamlEntityLoader(self.entities_dir)
 
         employee = Employee(
-            type='employee',
-            name='Jane Smith',
+            type="employee",
+            name="Jane Smith",
             start_date=date(2024, 1, 1),
             salary=75000,
-            tags=['engineering', 'senior']
+            tags=["engineering", "senior"],
         )
 
         file_path = loader.save_entity(employee)
@@ -87,10 +87,10 @@ class TestYamlEntityLoader:
         with open(file_path) as f:
             data = yaml.safe_load(f)
 
-        assert data['type'] == 'employee'
-        assert data['name'] == 'Jane Smith'
-        assert data['salary'] == 75000
-        assert data['tags'] == ['engineering', 'senior']
+        assert data["type"] == "employee"
+        assert data["name"] == "Jane Smith"
+        assert data["salary"] == 75000
+        assert data["tags"] == ["engineering", "senior"]
         self.tearDown()
 
     def test_load_entity_from_yaml(self):
@@ -99,23 +99,23 @@ class TestYamlEntityLoader:
 
         # Create test YAML file
         yaml_content = {
-            'type': 'grant',
-            'name': 'Test Grant',
-            'start_date': '2024-01-01',
-            'amount': 150000,
-            'tags': ['research', 'phase1']
+            "type": "grant",
+            "name": "Test Grant",
+            "start_date": "2024-01-01",
+            "amount": 150000,
+            "tags": ["research", "phase1"],
         }
 
-        file_path = self.entities_dir / 'revenue' / 'grants' / 'test-grant.yaml'
-        with open(file_path, 'w') as f:
+        file_path = self.entities_dir / "revenue" / "grants" / "test-grant.yaml"
+        with open(file_path, "w") as f:
             yaml.dump(yaml_content, f)
 
         entity = loader.load_file(file_path)
 
         assert isinstance(entity, Grant)
-        assert entity.name == 'Test Grant'
+        assert entity.name == "Test Grant"
         assert entity.amount == 150000
-        assert entity.tags == ['research', 'phase1']
+        assert entity.tags == ["research", "phase1"]
         self.tearDown()
 
     def test_load_all_entities(self):
@@ -124,24 +124,24 @@ class TestYamlEntityLoader:
 
         # Create multiple test files
         employee_data = {
-            'type': 'employee',
-            'name': 'Bob Johnson',
-            'start_date': '2024-01-01',
-            'salary': 80000,
+            "type": "employee",
+            "name": "Bob Johnson",
+            "start_date": "2024-01-01",
+            "salary": 80000,
         }
 
         grant_data = {
-            'type': 'grant',
-            'name': 'Research Grant',
-            'start_date': '2024-01-01',
-            'amount': 200000,
+            "type": "grant",
+            "name": "Research Grant",
+            "start_date": "2024-01-01",
+            "amount": 200000,
         }
 
         # Save files
-        with open(self.entities_dir / 'expenses' / 'employees' / 'bob-johnson.yaml', 'w') as f:
+        with open(self.entities_dir / "expenses" / "employees" / "bob-johnson.yaml", "w") as f:
             yaml.dump(employee_data, f)
 
-        with open(self.entities_dir / 'revenue' / 'grants' / 'research-grant.yaml', 'w') as f:
+        with open(self.entities_dir / "revenue" / "grants" / "research-grant.yaml", "w") as f:
             yaml.dump(grant_data, f)
 
         entities = loader.load_all()
@@ -149,14 +149,14 @@ class TestYamlEntityLoader:
         assert len(entities) == 2
 
         # Check we have one employee and one grant
-        employees = [e for e in entities if e.type == 'employee']
-        grants = [e for e in entities if e.type == 'grant']
+        employees = [e for e in entities if e.type == "employee"]
+        grants = [e for e in entities if e.type == "grant"]
 
         assert len(employees) == 1
         assert len(grants) == 1
 
-        assert employees[0].name == 'Bob Johnson'
-        assert grants[0].name == 'Research Grant'
+        assert employees[0].name == "Bob Johnson"
+        assert grants[0].name == "Research Grant"
         self.tearDown()
 
     def test_validate_entity_data(self):
@@ -165,10 +165,10 @@ class TestYamlEntityLoader:
 
         # Valid data
         valid_data = {
-            'type': 'employee',
-            'name': 'Valid Employee',
-            'start_date': '2024-01-01',
-            'salary': 60000,
+            "type": "employee",
+            "name": "Valid Employee",
+            "start_date": "2024-01-01",
+            "salary": 60000,
         }
 
         # Test validation through entity creation
@@ -180,9 +180,9 @@ class TestYamlEntityLoader:
 
         # Invalid data - missing required field
         invalid_data = {
-            'type': 'employee',
-            'name': 'Invalid Employee',
-            'start_date': '2024-01-01'
+            "type": "employee",
+            "name": "Invalid Employee",
+            "start_date": "2024-01-01",
             # Missing salary
         }
 
@@ -199,16 +199,16 @@ class TestYamlEntityLoader:
         loader = YamlEntityLoader(self.entities_dir)
 
         data = {
-            'type': 'employee',
-            'name': 'Test Employee',
-            'start_date': '2024-01-01',
-            'end_date': '2024-12-31',
-            'salary': 60000,
+            "type": "employee",
+            "name": "Test Employee",
+            "start_date": "2024-01-01",
+            "end_date": "2024-12-31",
+            "salary": 60000,
         }
 
         # Test date handling through file loading
-        file_path = self.entities_dir / 'test-employee.yaml'
-        with open(file_path, 'w') as f:
+        file_path = self.entities_dir / "test-employee.yaml"
+        with open(file_path, "w") as f:
             yaml.dump(data, f)
 
         entity = loader.load_file(file_path)
@@ -224,9 +224,9 @@ class TestYamlEntityLoader:
         loader = YamlEntityLoader(self.entities_dir)
 
         # Create invalid YAML file
-        file_path = self.entities_dir / 'invalid.yaml'
-        with open(file_path, 'w') as f:
-            f.write('invalid: yaml: content: [')
+        file_path = self.entities_dir / "invalid.yaml"
+        with open(file_path, "w") as f:
+            f.write("invalid: yaml: content: [")
 
         # Invalid YAML should return None instead of raising exception
         entity = loader.load_file(file_path)
@@ -237,8 +237,8 @@ class TestYamlEntityLoader:
 class TestEntityStore:
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
-        self.db_path = Path(self.temp_dir) / 'test.db'
-        self.entities_dir = Path(self.temp_dir) / 'entities'
+        self.db_path = Path(self.temp_dir) / "test.db"
+        self.entities_dir = Path(self.temp_dir) / "entities"
         self.entities_dir.mkdir(parents=True)
 
     def tearDown(self):
@@ -276,7 +276,7 @@ class TestEntityStore:
         store = EntityStore(str(self.db_path))
 
         # Test getting non-existent entity
-        result = store.get_by_name('Non-existent Entity')
+        result = store.get_by_name("Non-existent Entity")
         assert result is None
         self.tearDown()
 
@@ -296,27 +296,27 @@ class TestEntityStore:
         store = EntityStore(str(self.db_path))
 
         # Create test YAML files
-        (self.entities_dir / 'expenses' / 'employees').mkdir(parents=True)
-        (self.entities_dir / 'revenue' / 'grants').mkdir(parents=True)
+        (self.entities_dir / "expenses" / "employees").mkdir(parents=True)
+        (self.entities_dir / "revenue" / "grants").mkdir(parents=True)
 
         employee_data = {
-            'type': 'employee',
-            'name': 'YAML Employee',
-            'start_date': '2024-01-01',
-            'salary': 65000,
+            "type": "employee",
+            "name": "YAML Employee",
+            "start_date": "2024-01-01",
+            "salary": 65000,
         }
 
         grant_data = {
-            'type': 'grant',
-            'name': 'YAML Grant',
-            'start_date': '2024-01-01',
-            'amount': 150000,
+            "type": "grant",
+            "name": "YAML Grant",
+            "start_date": "2024-01-01",
+            "amount": 150000,
         }
 
-        with open(self.entities_dir / 'expenses' / 'employees' / 'yaml-employee.yaml', 'w') as f:
+        with open(self.entities_dir / "expenses" / "employees" / "yaml-employee.yaml", "w") as f:
             yaml.dump(employee_data, f)
 
-        with open(self.entities_dir / 'revenue' / 'grants' / 'yaml-grant.yaml', 'w') as f:
+        with open(self.entities_dir / "revenue" / "grants" / "yaml-grant.yaml", "w") as f:
             yaml.dump(grant_data, f)
 
         # Sync from YAML
@@ -325,8 +325,8 @@ class TestEntityStore:
         # Check entities were loaded
         assert count == 2
 
-        employee = store.get_by_name('YAML Employee')
-        grant = store.get_by_name('YAML Grant')
+        employee = store.get_by_name("YAML Employee")
+        grant = store.get_by_name("YAML Grant")
 
         assert employee is not None
         assert employee.salary == 65000
@@ -339,10 +339,7 @@ class TestEntityStore:
         store = EntityStore(str(self.db_path))
 
         # Test query with filters on empty database
-        filters = {
-            'type': 'employee',
-            'active_on': date(2024, 6, 1)
-        }
+        filters = {"type": "employee", "active_on": date(2024, 6, 1)}
 
         results = store.query(filters)
         assert isinstance(results, list)
@@ -362,8 +359,8 @@ class TestEntityStore:
 class TestStorageIntegration:
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
-        self.db_path = Path(self.temp_dir) / 'test.db'
-        self.entities_dir = Path(self.temp_dir) / 'entities'
+        self.db_path = Path(self.temp_dir) / "test.db"
+        self.entities_dir = Path(self.temp_dir) / "entities"
         self.entities_dir.mkdir(parents=True)
 
     def tearDown(self):
@@ -375,43 +372,47 @@ class TestStorageIntegration:
         self.setUp()
 
         # Create directory structure
-        (self.entities_dir / 'expenses' / 'employees').mkdir(parents=True)
-        (self.entities_dir / 'revenue' / 'grants').mkdir(parents=True)
-        (self.entities_dir / 'expenses' / 'facilities').mkdir(parents=True)
+        (self.entities_dir / "expenses" / "employees").mkdir(parents=True)
+        (self.entities_dir / "revenue" / "grants").mkdir(parents=True)
+        (self.entities_dir / "expenses" / "facilities").mkdir(parents=True)
 
         # Create YAML files
         employee_data = {
-            'type': 'employee',
-            'name': 'Integration Test Employee',
-            'start_date': '2024-01-01',
-            'salary': 75000,
-            'tags': ['integration', 'test']
+            "type": "employee",
+            "name": "Integration Test Employee",
+            "start_date": "2024-01-01",
+            "salary": 75000,
+            "tags": ["integration", "test"],
         }
 
         grant_data = {
-            'type': 'grant',
-            'name': 'Integration Test Grant',
-            'start_date': '2024-01-01',
-            'amount': 250000,
-            'tags': ['integration', 'test']
+            "type": "grant",
+            "name": "Integration Test Grant",
+            "start_date": "2024-01-01",
+            "amount": 250000,
+            "tags": ["integration", "test"],
         }
 
         facility_data = {
-            'type': 'facility',
-            'name': 'Integration Test Facility',
-            'start_date': '2024-01-01',
-            'monthly_cost': 10000,
-            'tags': ['integration', 'test']
+            "type": "facility",
+            "name": "Integration Test Facility",
+            "start_date": "2024-01-01",
+            "monthly_cost": 10000,
+            "tags": ["integration", "test"],
         }
 
         # Save to YAML files
-        with open(self.entities_dir / 'expenses' / 'employees' / 'integration-employee.yaml', 'w') as f:
+        with open(
+            self.entities_dir / "expenses" / "employees" / "integration-employee.yaml", "w"
+        ) as f:
             yaml.dump(employee_data, f)
 
-        with open(self.entities_dir / 'revenue' / 'grants' / 'integration-grant.yaml', 'w') as f:
+        with open(self.entities_dir / "revenue" / "grants" / "integration-grant.yaml", "w") as f:
             yaml.dump(grant_data, f)
 
-        with open(self.entities_dir / 'expenses' / 'facilities' / 'integration-facility.yaml', 'w') as f:
+        with open(
+            self.entities_dir / "expenses" / "facilities" / "integration-facility.yaml", "w"
+        ) as f:
             yaml.dump(facility_data, f)
 
         # Initialize store and sync
@@ -424,9 +425,9 @@ class TestStorageIntegration:
         assert count == 3
 
         # Check specific entities
-        employee = store.get_by_name('Integration Test Employee')
-        grant = store.get_by_name('Integration Test Grant')
-        facility = store.get_by_name('Integration Test Facility')
+        employee = store.get_by_name("Integration Test Employee")
+        grant = store.get_by_name("Integration Test Grant")
+        facility = store.get_by_name("Integration Test Facility")
 
         assert employee is not None
         assert isinstance(employee, Employee)
@@ -441,7 +442,7 @@ class TestStorageIntegration:
         assert facility.monthly_cost == 10000
 
         # Test filtering by tags
-        test_entities = store.query({'tags': ['integration']})
+        test_entities = store.query({"tags": ["integration"]})
         assert len(test_entities) == 3
 
         self.tearDown()
@@ -455,12 +456,12 @@ class TestStorageIntegration:
         store = EntityStore(str(self.db_path))
 
         # Create directory structure
-        (self.entities_dir / 'expenses' / 'employees').mkdir(parents=True)
+        (self.entities_dir / "expenses" / "employees").mkdir(parents=True)
 
         # Create and save entity via loader
         employee = Employee(
-            type='employee',
-            name='Bidirectional Test',
+            type="employee",
+            name="Bidirectional Test",
             start_date=date(2024, 1, 1),
             salary=60000,
         )
@@ -473,7 +474,7 @@ class TestStorageIntegration:
         # Load and verify content
         with open(yaml_path) as f:
             data = yaml.safe_load(f)
-        assert data['salary'] == 60000
+        assert data["salary"] == 60000
 
         # Modify and save back to YAML
         employee.salary = 70000
@@ -483,7 +484,7 @@ class TestStorageIntegration:
         with open(updated_path) as f:
             data = yaml.safe_load(f)
 
-        assert data['salary'] == 70000
+        assert data["salary"] == 70000
 
         # Verify paths are the same
         assert yaml_path == updated_path
@@ -514,23 +515,26 @@ class TestStorageIntegration:
         store = EntityStore(str(self.db_path))
 
         # Create directory structure
-        (self.entities_dir / 'expenses' / 'employees').mkdir(parents=True)
+        (self.entities_dir / "expenses" / "employees").mkdir(parents=True)
 
         # Create 50 test YAML files (reduced from 1000 for faster testing)
         for i in range(50):
             employee_data = {
-                'type': 'employee',
-                'name': f'Performance Test Employee {i}',
-                'start_date': '2024-01-01',
-                'salary': 60000 + i,
-                'tags': ['performance', 'test', f'batch_{i // 10}']
+                "type": "employee",
+                "name": f"Performance Test Employee {i}",
+                "start_date": "2024-01-01",
+                "salary": 60000 + i,
+                "tags": ["performance", "test", f"batch_{i // 10}"],
             }
 
-            with open(self.entities_dir / 'expenses' / 'employees' / f'employee-{i}.yaml', 'w') as f:
+            with open(
+                self.entities_dir / "expenses" / "employees" / f"employee-{i}.yaml", "w"
+            ) as f:
                 yaml.dump(employee_data, f)
 
         # Measure sync time
         import time
+
         start_time = time.time()
         count = await store.sync_from_yaml(self.entities_dir)
         sync_time = time.time() - start_time
@@ -541,7 +545,7 @@ class TestStorageIntegration:
 
         # Measure query time
         start_time = time.time()
-        results = store.query({'type': 'employee'})
+        results = store.query({"type": "employee"})
         query_time = time.time() - start_time
 
         # Should complete in reasonable time (< 1 second)
@@ -550,7 +554,7 @@ class TestStorageIntegration:
 
         # Test filtered query performance
         start_time = time.time()
-        filtered_results = store.query({'tags': ['performance']})
+        filtered_results = store.query({"tags": ["performance"]})
         filter_time = time.time() - start_time
 
         assert filter_time < 2.0

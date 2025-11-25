@@ -15,7 +15,7 @@ class TestShareClass:
             name="Common Stock",
             class_name="Common",
             shares_authorized=10000000,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert share_class.class_name == "Common"
@@ -35,7 +35,7 @@ class TestShareClass:
             liquidation_preference=1.0,
             participating=False,
             voting_rights_per_share=1.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert share_class.liquidation_preference == 1.0
@@ -50,7 +50,7 @@ class TestShareClass:
                 name="Invalid",
                 class_name="Invalid",
                 shares_authorized=-1000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
         # Test outstanding exceeds authorized
@@ -60,7 +60,7 @@ class TestShareClass:
                 class_name="Invalid",
                 shares_authorized=1000,
                 shares_outstanding=2000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
         # Test invalid liquidation preference
@@ -70,7 +70,7 @@ class TestShareClass:
                 class_name="Invalid",
                 shares_authorized=1000,
                 liquidation_preference=15.0,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
     def test_liquidation_proceeds_non_participating(self):
@@ -83,7 +83,7 @@ class TestShareClass:
             liquidation_preference=1.0,
             participating=False,
             par_value=1.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         # Exit value of $5M, holding 100k shares (10%)
@@ -109,7 +109,7 @@ class TestShareClass:
             liquidation_preference=1.0,
             participating=True,
             par_value=1.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         # Exit value of $5M, holding 100k shares (10%)
@@ -131,7 +131,7 @@ class TestShareholder:
             shareholder_type="founder",
             total_shares=4000000,
             share_class="common",
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert shareholder.shareholder_type == "founder"
@@ -151,7 +151,7 @@ class TestShareholder:
             acquisition_date=date(2024, 1, 1),
             cliff_months=12,
             vesting_months=48,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert shareholder.shareholder_type == "employee"
@@ -167,7 +167,7 @@ class TestShareholder:
                 name="Invalid",
                 shareholder_type="invalid_type",
                 total_shares=1000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
         # Test negative shares
@@ -176,7 +176,7 @@ class TestShareholder:
                 name="Invalid",
                 shareholder_type="founder",
                 total_shares=-1000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
         # Test vested shares exceeding total
@@ -186,16 +186,13 @@ class TestShareholder:
                 shareholder_type="employee",
                 total_shares=1000,
                 vested_shares=2000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
     def test_ownership_percentage_calculation(self):
         """Test ownership percentage calculation."""
         shareholder = Shareholder(
-            name="Test",
-            shareholder_type="founder",
-            total_shares=2000000,
-            start_date=date.today()
+            name="Test", shareholder_type="founder", total_shares=2000000, start_date=date.today()
         )
 
         # 2M shares out of 10M total = 20%
@@ -216,7 +213,7 @@ class TestShareholder:
             acquisition_date=acquisition_date,
             cliff_months=12,
             vesting_months=48,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         # Before cliff (6 months) - should be 0
@@ -242,13 +239,13 @@ class TestShareholder:
             shareholder_type="founder",
             total_shares=1000000,
             share_class="common",
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         share_classes = {
             "common": {"voting_rights_per_share": 1.0},
             "preferred": {"voting_rights_per_share": 1.0},
-            "super_voting": {"voting_rights_per_share": 10.0}
+            "super_voting": {"voting_rights_per_share": 10.0},
         }
 
         # Common shares: 1M shares * 1 vote = 1M votes
@@ -273,7 +270,7 @@ class TestFundingRound:
             pre_money_valuation=8000000,
             shares_issued=2000000,
             price_per_share=1.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert round_entity.round_type == "seed"
@@ -290,7 +287,7 @@ class TestFundingRound:
                 round_type="invalid_round",
                 amount_raised=1000000,
                 pre_money_valuation=5000000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
         # Test negative amount raised
@@ -300,7 +297,7 @@ class TestFundingRound:
                 round_type="seed",
                 amount_raised=-1000000,
                 pre_money_valuation=5000000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
         # Test inconsistent valuation
@@ -311,7 +308,7 @@ class TestFundingRound:
                 amount_raised=2000000,
                 pre_money_valuation=8000000,
                 post_money_valuation=15000000,  # Should be 10M
-                start_date=date.today()
+                start_date=date.today(),
             )
 
     def test_valuation_calculations(self):
@@ -322,7 +319,7 @@ class TestFundingRound:
             round_type="seed",
             amount_raised=2000000,
             pre_money_valuation=8000000,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert round_entity.computed_pre_money_valuation == 8000000
@@ -334,7 +331,7 @@ class TestFundingRound:
             round_type="seed",
             amount_raised=2000000,
             post_money_valuation=10000000,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert round_entity.computed_pre_money_valuation == 8000000
@@ -349,16 +346,16 @@ class TestFundingRound:
             pre_money_valuation=20000000,
             shares_issued=1000000,
             price_per_share=5.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         existing_cap_table = {
-            'total_shares': 4000000,
-            'shareholders': {
-                'Alice (Founder)': 2000000,
-                'Bob (Founder)': 1500000,
-                'Employee Pool': 500000
-            }
+            "total_shares": 4000000,
+            "shareholders": {
+                "Alice (Founder)": 2000000,
+                "Bob (Founder)": 1500000,
+                "Employee Pool": 500000,
+            },
         }
 
         dilution = round_entity.calculate_dilution_impact(existing_cap_table)
@@ -367,9 +364,9 @@ class TestFundingRound:
         # Alice: was 50% (2M/4M), now 40% (2M/5M) = 10% dilution
         # Bob: was 37.5% (1.5M/4M), now 30% (1.5M/5M) = 7.5% dilution
 
-        assert abs(dilution['Alice (Founder)'] - 10.0) < 0.01
-        assert abs(dilution['Bob (Founder)'] - 7.5) < 0.01
-        assert abs(dilution['Employee Pool'] - 2.5) < 0.01
+        assert abs(dilution["Alice (Founder)"] - 10.0) < 0.01
+        assert abs(dilution["Bob (Founder)"] - 7.5) < 0.01
+        assert abs(dilution["Employee Pool"] - 2.5) < 0.01
 
     def test_round_math_validation(self):
         """Test round math validation."""
@@ -381,7 +378,7 @@ class TestFundingRound:
             post_money_valuation=10000000,
             shares_issued=2000000,
             price_per_share=1.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         errors = round_entity.validate_round_math()
@@ -400,57 +397,53 @@ class TestCapTableEntityCreation:
     def test_create_shareholder_entity(self):
         """Test creating shareholder entity from dict."""
         data = {
-            'type': 'shareholder',
-            'name': 'Test Shareholder',
-            'shareholder_type': 'founder',
-            'total_shares': 1000000,
-            'share_class': 'common',
-            'start_date': date.today()
+            "type": "shareholder",
+            "name": "Test Shareholder",
+            "shareholder_type": "founder",
+            "total_shares": 1000000,
+            "share_class": "common",
+            "start_date": date.today(),
         }
 
         entity = create_captable_entity(data)
         assert isinstance(entity, Shareholder)
-        assert entity.name == 'Test Shareholder'
-        assert entity.shareholder_type == 'founder'
+        assert entity.name == "Test Shareholder"
+        assert entity.shareholder_type == "founder"
 
     def test_create_share_class_entity(self):
         """Test creating share class entity from dict."""
         data = {
-            'type': 'share_class',
-            'name': 'Common Stock',
-            'class_name': 'Common',
-            'shares_authorized': 10000000,
-            'start_date': date.today()
+            "type": "share_class",
+            "name": "Common Stock",
+            "class_name": "Common",
+            "shares_authorized": 10000000,
+            "start_date": date.today(),
         }
 
         entity = create_captable_entity(data)
         assert isinstance(entity, ShareClass)
-        assert entity.class_name == 'Common'
+        assert entity.class_name == "Common"
         assert entity.shares_authorized == 10000000
 
     def test_create_funding_round_entity(self):
         """Test creating funding round entity from dict."""
         data = {
-            'type': 'funding_round',
-            'name': 'Seed Round',
-            'round_type': 'seed',
-            'amount_raised': 2000000,
-            'pre_money_valuation': 8000000,
-            'start_date': date.today()
+            "type": "funding_round",
+            "name": "Seed Round",
+            "round_type": "seed",
+            "amount_raised": 2000000,
+            "pre_money_valuation": 8000000,
+            "start_date": date.today(),
         }
 
         entity = create_captable_entity(data)
         assert isinstance(entity, FundingRound)
-        assert entity.round_type == 'seed'
+        assert entity.round_type == "seed"
         assert entity.amount_raised == 2000000
 
     def test_create_invalid_entity_type(self):
         """Test creating invalid entity type."""
-        data = {
-            'type': 'invalid_type',
-            'name': 'Invalid',
-            'start_date': date.today()
-        }
+        data = {"type": "invalid_type", "name": "Invalid", "start_date": date.today()}
 
         with pytest.raises(ValueError, match="Unknown cap table entity type"):
             create_captable_entity(data)

@@ -51,20 +51,20 @@ class Employee(BaseEntity):
     security_clearance: Optional[str] = None
     remote_work_eligible: bool = True
 
-    @field_validator('salary')
+    @field_validator("salary")
     @classmethod
     def validate_salary(cls, v: float) -> float:
         """Ensure salary is positive."""
         if v <= 0:
-            raise ValueError('salary must be positive')
+            raise ValueError("salary must be positive")
         return v
 
-    @field_validator('overhead_multiplier')
+    @field_validator("overhead_multiplier")
     @classmethod
     def validate_overhead(cls, v: float) -> float:
         """Ensure overhead multiplier is reasonable."""
         if v < 1.0 or v > 3.0:
-            raise ValueError('overhead_multiplier must be between 1.0 and 3.0')
+            raise ValueError("overhead_multiplier must be between 1.0 and 3.0")
         return v
 
     def calculate_base_monthly_cost(self) -> float:
@@ -189,8 +189,9 @@ class Employee(BaseEntity):
             return 0.0
 
         # Calculate months since equity start
-        months_since_start = (as_of_date.year - self.equity_start_date.year) * 12 + \
-                           (as_of_date.month - self.equity_start_date.month)
+        months_since_start = (as_of_date.year - self.equity_start_date.year) * 12 + (
+            as_of_date.month - self.equity_start_date.month
+        )
 
         # Total vesting period in months
         total_vest_months = self.equity_vest_years * 12
@@ -212,28 +213,28 @@ class Employee(BaseEntity):
             return {}
 
         return {
-            'base_salary': self.calculate_base_monthly_cost(),
-            'overhead': self.calculate_overhead_cost(as_of_date),
-            'allowances': self.calculate_allowances(as_of_date),
-            'one_time_costs': self.calculate_one_time_costs(as_of_date),
-            'bonus_potential': self.calculate_bonus_potential(as_of_date),
-            'total': self.calculate_total_cost(as_of_date),
+            "base_salary": self.calculate_base_monthly_cost(),
+            "overhead": self.calculate_overhead_cost(as_of_date),
+            "allowances": self.calculate_allowances(as_of_date),
+            "one_time_costs": self.calculate_one_time_costs(as_of_date),
+            "bonus_potential": self.calculate_bonus_potential(as_of_date),
+            "total": self.calculate_total_cost(as_of_date),
         }
 
     def get_employee_summary(self, as_of_date: date) -> Dict[str, Any]:
         """Get comprehensive employee summary."""
         return {
-            'name': self.name,
-            'position': self.position,
-            'department': self.department,
-            'start_date': self.start_date,
-            'end_date': self.end_date,
-            'is_active': self.is_active(as_of_date),
-            'salary': self.salary,
-            'total_monthly_cost': self.calculate_total_cost(as_of_date),
-            'equity_eligible': self.equity_eligible,
-            'equity_vested_percentage': self.calculate_equity_vested_percentage(as_of_date),
-            'equity_vested_shares': self.calculate_equity_vested_shares(as_of_date),
-            'security_clearance': self.security_clearance,
-            'remote_eligible': self.remote_work_eligible,
+            "name": self.name,
+            "position": self.position,
+            "department": self.department,
+            "start_date": self.start_date,
+            "end_date": self.end_date,
+            "is_active": self.is_active(as_of_date),
+            "salary": self.salary,
+            "total_monthly_cost": self.calculate_total_cost(as_of_date),
+            "equity_eligible": self.equity_eligible,
+            "equity_vested_percentage": self.calculate_equity_vested_percentage(as_of_date),
+            "equity_vested_shares": self.calculate_equity_vested_shares(as_of_date),
+            "security_clearance": self.security_clearance,
+            "remote_eligible": self.remote_work_eligible,
         }

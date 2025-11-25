@@ -15,12 +15,14 @@ from .cashflow import CashFlowEngine
 class Scenario:
     """Represents a modeling scenario with overrides and filters."""
 
-    def __init__(self,
-                 name: str,
-                 description: str = "",
-                 assumptions: Optional[Dict[str, Any]] = None,
-                 entity_overrides: Optional[List[Dict[str, Any]]] = None,
-                 entity_filters: Optional[Dict[str, Any]] = None):
+    def __init__(
+        self,
+        name: str,
+        description: str = "",
+        assumptions: Optional[Dict[str, Any]] = None,
+        entity_overrides: Optional[List[Dict[str, Any]]] = None,
+        entity_filters: Optional[Dict[str, Any]] = None,
+    ):
         """Initialize a scenario.
 
         Args:
@@ -58,28 +60,30 @@ class Scenario:
 
         # Create new entity with modified data
         from ..models.entities import create_entity
+
         return create_entity(entity_data)
 
     def _matches_override_criteria(self, entity: BaseEntity, override: Dict[str, Any]) -> bool:
         """Check if entity matches override criteria."""
         # Match by name
-        if 'entity' in override and override['entity'] == entity.name:
+        if "entity" in override and override["entity"] == entity.name:
             return True
 
         # Match by type
-        if 'entity_type' in override and override['entity_type'] == entity.type:
+        if "entity_type" in override and override["entity_type"] == entity.type:
             return True
 
         # Match by pattern
-        if 'name_pattern' in override:
+        if "name_pattern" in override:
             import re
-            pattern = override['name_pattern']
+
+            pattern = override["name_pattern"]
             if re.search(pattern, entity.name, re.IGNORECASE):
                 return True
 
         # Match by tags
-        if 'tags' in override:
-            required_tags = set(override['tags'])
+        if "tags" in override:
+            required_tags = set(override["tags"])
             entity_tags = set(entity.tags)
             if required_tags.intersection(entity_tags):
                 return True
@@ -88,83 +92,86 @@ class Scenario:
 
     def _apply_override(self, entity_data: Dict[str, Any], override: Dict[str, Any]) -> None:
         """Apply a single override to entity data."""
-        if 'field' in override and 'value' in override:
+        if "field" in override and "value" in override:
             # Simple field override
-            entity_data[override['field']] = override['value']
+            entity_data[override["field"]] = override["value"]
 
-        elif 'multiplier' in override and 'field' in override:
+        elif "multiplier" in override and "field" in override:
             # Multiplier override
-            field = override['field']
+            field = override["field"]
             if field in entity_data and isinstance(entity_data[field], (int, float)):
-                entity_data[field] *= override['multiplier']
+                entity_data[field] *= override["multiplier"]
 
-        elif 'changes' in override:
+        elif "changes" in override:
             # Multiple field changes
-            for field, value in override['changes'].items():
+            for field, value in override["changes"].items():
                 entity_data[field] = value
 
     def _apply_global_assumptions(self, entity_data: Dict[str, Any]) -> None:
         """Apply global scenario assumptions to entity data."""
-        entity_type = entity_data.get('type', '').lower()
+        entity_type = entity_data.get("type", "").lower()
 
         # Apply growth rates
-        if 'revenue_growth_rate' in self.assumptions and entity_type in ['sale', 'service']:
-            growth_rate = self.assumptions['revenue_growth_rate']
+        if "revenue_growth_rate" in self.assumptions and entity_type in ["sale", "service"]:
+            growth_rate = self.assumptions["revenue_growth_rate"]
             # This would be applied in calculations, not directly to entity
             pass
 
         # Apply overhead multipliers
-        if 'overhead_multiplier' in self.assumptions and entity_type == 'employee':
-            if 'overhead_multiplier' not in entity_data:
-                entity_data['overhead_multiplier'] = self.assumptions['overhead_multiplier']
+        if "overhead_multiplier" in self.assumptions and entity_type == "employee":
+            if "overhead_multiplier" not in entity_data:
+                entity_data["overhead_multiplier"] = self.assumptions["overhead_multiplier"]
 
         # Apply hiring rate adjustments
-        if 'hiring_delay_months' in self.assumptions and entity_type == 'employee':
+        if "hiring_delay_months" in self.assumptions and entity_type == "employee":
             from datetime import timedelta
-            if 'start_date' in entity_data:
-                current_start = entity_data['start_date']
+
+            if "start_date" in entity_data:
+                current_start = entity_data["start_date"]
                 if isinstance(current_start, str):
                     current_start = date.fromisoformat(current_start)
 
-                delay_days = self.assumptions['hiring_delay_months'] * 30
+                delay_days = self.assumptions["hiring_delay_months"] * 30
                 new_start = current_start + timedelta(days=delay_days)
-                entity_data['start_date'] = new_start
+                entity_data["start_date"] = new_start
 
     def should_include_entity(self, entity: BaseEntity) -> bool:
         """Check if entity should be included in this scenario."""
         # Check include filters
-        if 'include_types' in self.entity_filters:
-            if entity.type not in self.entity_filters['include_types']:
+        if "include_types" in self.entity_filters:
+            if entity.type not in self.entity_filters["include_types"]:
                 return False
 
         # Check exclude filters
-        if 'exclude_types' in self.entity_filters:
-            if entity.type in self.entity_filters['exclude_types']:
+        if "exclude_types" in self.entity_filters:
+            if entity.type in self.entity_filters["exclude_types"]:
                 return False
 
         # Check include patterns
-        if 'include_patterns' in self.entity_filters:
+        if "include_patterns" in self.entity_filters:
             import re
-            patterns = self.entity_filters['include_patterns']
+
+            patterns = self.entity_filters["include_patterns"]
             if not any(re.search(pattern, entity.name, re.IGNORECASE) for pattern in patterns):
                 return False
 
         # Check exclude patterns
-        if 'exclude_patterns' in self.entity_filters:
+        if "exclude_patterns" in self.entity_filters:
             import re
-            patterns = self.entity_filters['exclude_patterns']
+
+            patterns = self.entity_filters["exclude_patterns"]
             if any(re.search(pattern, entity.name, re.IGNORECASE) for pattern in patterns):
                 return False
 
         # Check tag filters
-        if 'require_tags' in self.entity_filters:
-            required_tags = set(self.entity_filters['require_tags'])
+        if "require_tags" in self.entity_filters:
+            required_tags = set(self.entity_filters["require_tags"])
             entity_tags = set(entity.tags)
             if not required_tags.intersection(entity_tags):
                 return False
 
-        if 'exclude_tags' in self.entity_filters:
-            excluded_tags = set(self.entity_filters['exclude_tags'])
+        if "exclude_tags" in self.entity_filters:
+            excluded_tags = set(self.entity_filters["exclude_tags"])
             entity_tags = set(entity.tags)
             if excluded_tags.intersection(entity_tags):
                 return False
@@ -172,7 +179,7 @@ class Scenario:
         return True
 
     @classmethod
-    def from_yaml(cls, yaml_path: Union[str, Path]) -> 'Scenario':
+    def from_yaml(cls, yaml_path: Union[str, Path]) -> "Scenario":
         """Load scenario from YAML file.
 
         Args:
@@ -185,11 +192,11 @@ class Scenario:
             data = yaml.safe_load(f)
 
         return cls(
-            name=data['name'],
-            description=data.get('description', ''),
-            assumptions=data.get('assumptions', {}),
-            entity_overrides=data.get('entity_overrides', []),
-            entity_filters=data.get('entity_filters', {})
+            name=data["name"],
+            description=data.get("description", ""),
+            assumptions=data.get("assumptions", {}),
+            entity_overrides=data.get("entity_overrides", []),
+            entity_filters=data.get("entity_filters", {}),
         )
 
     def to_yaml(self, yaml_path: Union[str, Path]) -> None:
@@ -199,14 +206,14 @@ class Scenario:
             yaml_path: Path to save YAML file
         """
         data = {
-            'name': self.name,
-            'description': self.description,
-            'assumptions': self.assumptions,
-            'entity_overrides': self.entity_overrides,
-            'entity_filters': self.entity_filters,
+            "name": self.name,
+            "description": self.description,
+            "assumptions": self.assumptions,
+            "entity_overrides": self.entity_overrides,
+            "entity_filters": self.entity_filters,
         }
 
-        with open(yaml_path, 'w') as f:
+        with open(yaml_path, "w") as f:
             yaml.dump(data, f, default_flow_style=False, sort_keys=False)
 
 
@@ -304,10 +311,9 @@ class ScenarioManager:
 
         return modified_entities
 
-    def calculate_scenario(self,
-                          scenario_name: str,
-                          start_date: date,
-                          end_date: date) -> pd.DataFrame:
+    def calculate_scenario(
+        self, scenario_name: str, start_date: date, end_date: date
+    ) -> pd.DataFrame:
         """Calculate cash flow for a specific scenario.
 
         Args:
@@ -335,10 +341,9 @@ class ScenarioManager:
             # Restore original query method
             self.store.query = original_query
 
-    def compare_scenarios(self,
-                         scenario_names: List[str],
-                         start_date: date,
-                         end_date: date) -> Dict[str, pd.DataFrame]:
+    def compare_scenarios(
+        self, scenario_names: List[str], start_date: date, end_date: date
+    ) -> Dict[str, pd.DataFrame]:
         """Compare multiple scenarios.
 
         Args:
@@ -352,9 +357,7 @@ class ScenarioManager:
         results = {}
 
         for scenario_name in scenario_names:
-            results[scenario_name] = self.calculate_scenario(
-                scenario_name, start_date, end_date
-            )
+            results[scenario_name] = self.calculate_scenario(scenario_name, start_date, end_date)
 
         return results
 
@@ -365,10 +368,10 @@ class ScenarioManager:
             name="baseline",
             description="Conservative baseline scenario with current assumptions",
             assumptions={
-                'revenue_growth_rate': 0.10,  # 10% annual growth
-                'overhead_multiplier': 1.3,
-                'hiring_delay_months': 0,
-            }
+                "revenue_growth_rate": 0.10,  # 10% annual growth
+                "overhead_multiplier": 1.3,
+                "hiring_delay_months": 0,
+            },
         )
         self.add_scenario(baseline)
 
@@ -377,22 +380,14 @@ class ScenarioManager:
             name="optimistic",
             description="Optimistic growth scenario",
             assumptions={
-                'revenue_growth_rate': 0.25,  # 25% annual growth
-                'overhead_multiplier': 1.2,   # Lower overhead
-                'hiring_delay_months': -1,    # Hire 1 month early
+                "revenue_growth_rate": 0.25,  # 25% annual growth
+                "overhead_multiplier": 1.2,  # Lower overhead
+                "hiring_delay_months": -1,  # Hire 1 month early
             },
             entity_overrides=[
-                {
-                    'entity_type': 'sale',
-                    'multiplier': 1.5,
-                    'field': 'amount'
-                },
-                {
-                    'entity_type': 'service',
-                    'multiplier': 1.2,
-                    'field': 'monthly_amount'
-                }
-            ]
+                {"entity_type": "sale", "multiplier": 1.5, "field": "amount"},
+                {"entity_type": "service", "multiplier": 1.2, "field": "monthly_amount"},
+            ],
         )
         self.add_scenario(optimistic)
 
@@ -401,22 +396,14 @@ class ScenarioManager:
             name="conservative",
             description="Conservative scenario with reduced growth",
             assumptions={
-                'revenue_growth_rate': 0.05,  # 5% annual growth
-                'overhead_multiplier': 1.4,   # Higher overhead
-                'hiring_delay_months': 2,     # Hire 2 months late
+                "revenue_growth_rate": 0.05,  # 5% annual growth
+                "overhead_multiplier": 1.4,  # Higher overhead
+                "hiring_delay_months": 2,  # Hire 2 months late
             },
             entity_overrides=[
-                {
-                    'entity_type': 'sale',
-                    'multiplier': 0.8,
-                    'field': 'amount'
-                },
-                {
-                    'entity_type': 'grant',
-                    'multiplier': 0.9,
-                    'field': 'amount'
-                }
-            ]
+                {"entity_type": "sale", "multiplier": 0.8, "field": "amount"},
+                {"entity_type": "grant", "multiplier": 0.9, "field": "amount"},
+            ],
         )
         self.add_scenario(conservative)
 
@@ -425,25 +412,17 @@ class ScenarioManager:
             name="cash_preservation",
             description="Scenario focused on preserving cash and reducing burn",
             assumptions={
-                'overhead_multiplier': 1.1,   # Reduced overhead
-                'hiring_delay_months': 6,     # Delay hiring 6 months
+                "overhead_multiplier": 1.1,  # Reduced overhead
+                "hiring_delay_months": 6,  # Delay hiring 6 months
             },
             entity_filters={
-                'exclude_tags': ['non_essential'],
-                'exclude_patterns': ['bonus', 'stipend']
+                "exclude_tags": ["non_essential"],
+                "exclude_patterns": ["bonus", "stipend"],
             },
             entity_overrides=[
-                {
-                    'name_pattern': '.*bonus.*',
-                    'field': 'bonus_performance_max',
-                    'value': 0.0
-                },
-                {
-                    'entity_type': 'facility',
-                    'multiplier': 0.9,
-                    'field': 'monthly_cost'
-                }
-            ]
+                {"name_pattern": ".*bonus.*", "field": "bonus_performance_max", "value": 0.0},
+                {"entity_type": "facility", "multiplier": 0.9, "field": "monthly_cost"},
+            ],
         )
         self.add_scenario(cash_preservation)
 
@@ -464,16 +443,16 @@ def create_scenario_summary(scenario_results: Dict[str, pd.DataFrame]) -> pd.Dat
             continue
 
         summary = {
-            'scenario': scenario_name,
-            'total_revenue': df['total_revenue'].sum(),
-            'total_expenses': df['total_expenses'].sum(),
-            'net_cash_flow': df['net_cash_flow'].sum(),
-            'final_cash_balance': df['cash_balance'].iloc[-1],
-            'average_monthly_burn': -df['net_cash_flow'].mean(),
-            'months_cash_positive': (df['net_cash_flow'] > 0).sum(),
-            'peak_employees': df['active_employees'].max(),
-            'peak_monthly_revenue': df['total_revenue'].max(),
-            'peak_monthly_expenses': df['total_expenses'].max(),
+            "scenario": scenario_name,
+            "total_revenue": df["total_revenue"].sum(),
+            "total_expenses": df["total_expenses"].sum(),
+            "net_cash_flow": df["net_cash_flow"].sum(),
+            "final_cash_balance": df["cash_balance"].iloc[-1],
+            "average_monthly_burn": -df["net_cash_flow"].mean(),
+            "months_cash_positive": (df["net_cash_flow"] > 0).sum(),
+            "peak_employees": df["active_employees"].max(),
+            "peak_monthly_revenue": df["total_revenue"].max(),
+            "peak_monthly_expenses": df["total_expenses"].max(),
         }
         summary_data.append(summary)
 

@@ -13,10 +13,7 @@ class TestEnhancedInvestment:
     def test_create_basic_investment_backward_compatibility(self):
         """Test that basic investment creation still works (backward compatibility)."""
         investment = Investment(
-            name="Basic Investment",
-            amount=1000000,
-            investor="VC Fund",
-            start_date=date.today()
+            name="Basic Investment", amount=1000000, investor="VC Fund", start_date=date.today()
         )
 
         assert investment.amount == 1000000
@@ -39,7 +36,7 @@ class TestEnhancedInvestment:
             anti_dilution_provision="weighted_average",
             board_seats=2,
             voting_rights_per_share=1.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         assert investment.shares_issued == 1000000
@@ -54,10 +51,7 @@ class TestEnhancedInvestment:
         # Test invalid liquidation preference
         with pytest.raises(ValueError, match="liquidation_preference must be between 0 and 10"):
             Investment(
-                name="Invalid",
-                amount=1000000,
-                liquidation_preference=15.0,
-                start_date=date.today()
+                name="Invalid", amount=1000000, liquidation_preference=15.0, start_date=date.today()
             )
 
         # Test invalid anti-dilution provision
@@ -66,17 +60,12 @@ class TestEnhancedInvestment:
                 name="Invalid",
                 amount=1000000,
                 anti_dilution_provision="invalid_provision",
-                start_date=date.today()
+                start_date=date.today(),
             )
 
         # Test negative board seats
         with pytest.raises(ValueError, match="board_seats cannot be negative"):
-            Investment(
-                name="Invalid",
-                amount=1000000,
-                board_seats=-1,
-                start_date=date.today()
-            )
+            Investment(name="Invalid", amount=1000000, board_seats=-1, start_date=date.today())
 
         # Test invalid voting rights
         with pytest.raises(ValueError, match="voting_rights_per_share must be between 0 and 100"):
@@ -84,7 +73,7 @@ class TestEnhancedInvestment:
                 name="Invalid",
                 amount=1000000,
                 voting_rights_per_share=150.0,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
     def test_to_funding_round_conversion(self):
@@ -100,7 +89,7 @@ class TestEnhancedInvestment:
             liquidation_preference=1.0,
             participating=False,
             board_seats=2,
-            start_date=date(2024, 1, 15)
+            start_date=date(2024, 1, 15),
         )
 
         funding_round = investment.to_funding_round()
@@ -121,7 +110,7 @@ class TestEnhancedInvestment:
             name="Basic Investment",
             amount=1000000,
             investor="Basic Investor",
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         funding_round = investment.to_funding_round()
@@ -144,7 +133,7 @@ class TestEnhancedInvestment:
                 amount=2000000,
                 round_name=round_name,
                 shares_issued=100000,
-                start_date=date.today()
+                start_date=date.today(),
             )
 
             assert investment._infer_round_type() == expected_type
@@ -160,10 +149,7 @@ class TestEnhancedInvestment:
 
         for amount, expected_type in amount_test_cases:
             investment = Investment(
-                name="Amount Based",
-                amount=amount,
-                shares_issued=100000,
-                start_date=date.today()
+                name="Amount Based", amount=amount, shares_issued=100000, start_date=date.today()
             )
 
             assert investment._infer_round_type() == expected_type
@@ -171,10 +157,7 @@ class TestEnhancedInvestment:
     def test_ownership_percentage_calculation(self):
         """Test ownership percentage calculation."""
         investment = Investment(
-            name="Test Investment",
-            amount=2000000,
-            shares_issued=1000000,
-            start_date=date.today()
+            name="Test Investment", amount=2000000, shares_issued=1000000, start_date=date.today()
         )
 
         # 1M new shares, 4M existing = 20% ownership
@@ -194,16 +177,13 @@ class TestEnhancedInvestment:
     def test_dilution_impact_calculation(self):
         """Test dilution impact calculation."""
         investment = Investment(
-            name="Series A",
-            amount=5000000,
-            shares_issued=1000000,
-            start_date=date.today()
+            name="Series A", amount=5000000, shares_issued=1000000, start_date=date.today()
         )
 
         existing_shareholders = {
             "Alice (Founder)": 2000000,
             "Bob (Founder)": 1500000,
-            "Employee Pool": 500000
+            "Employee Pool": 500000,
         }
 
         dilution = investment.calculate_dilution_impact(existing_shareholders)
@@ -230,31 +210,27 @@ class TestEnhancedInvestment:
             participating=False,
             board_seats=1,
             voting_rights_per_share=1.0,
-            start_date=date.today()
+            start_date=date.today(),
         )
 
         summary = investment.get_cap_table_summary()
 
-        assert summary['investor'] == "Test VC"
-        assert summary['amount'] == 3000000
-        assert summary['shares_issued'] == 600000
-        assert summary['price_per_share'] == 5.0
-        assert summary['pre_money_valuation'] == 12000000
-        assert summary['liquidation_preference'] == 1.0
-        assert summary['participating'] is False
-        assert summary['board_seats'] == 1
-        assert summary['voting_rights_per_share'] == 1.0
-        assert summary['has_cap_table_data'] is True
+        assert summary["investor"] == "Test VC"
+        assert summary["amount"] == 3000000
+        assert summary["shares_issued"] == 600000
+        assert summary["price_per_share"] == 5.0
+        assert summary["pre_money_valuation"] == 12000000
+        assert summary["liquidation_preference"] == 1.0
+        assert summary["participating"] is False
+        assert summary["board_seats"] == 1
+        assert summary["voting_rights_per_share"] == 1.0
+        assert summary["has_cap_table_data"] is True
 
         # Test investment without cap table data
-        basic_investment = Investment(
-            name="Basic",
-            amount=1000000,
-            start_date=date.today()
-        )
+        basic_investment = Investment(name="Basic", amount=1000000, start_date=date.today())
 
         basic_summary = basic_investment.get_cap_table_summary()
-        assert basic_summary['has_cap_table_data'] is False
+        assert basic_summary["has_cap_table_data"] is False
 
     def test_legacy_methods_still_work(self):
         """Test that legacy Investment methods still work with new fields."""
@@ -263,8 +239,8 @@ class TestEnhancedInvestment:
             amount=2000000,
             investor="Test Investor",
             shares_issued=400000,  # New cap table field
-            price_per_share=5.0,   # New cap table field
-            start_date=date(2024, 1, 1)
+            price_per_share=5.0,  # New cap table field
+            start_date=date(2024, 1, 1),
         )
 
         # Test existing method still works
@@ -274,7 +250,7 @@ class TestEnhancedInvestment:
         # Test with disbursement schedule
         investment.disbursement_schedule = [
             {"date": "2024-01-01", "amount": 1000000},
-            {"date": "2024-07-01", "amount": 1000000}
+            {"date": "2024-07-01", "amount": 1000000},
         ]
 
         disbursement_jan = investment.calculate_monthly_disbursement(date(2024, 1, 15))

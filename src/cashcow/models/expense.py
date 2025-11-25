@@ -44,12 +44,12 @@ class Facility(BaseEntity):
     # Certifications and permits
     certifications: Optional[List[Dict[str, Any]]] = None
 
-    @field_validator('monthly_cost')
+    @field_validator("monthly_cost")
     @classmethod
     def validate_monthly_cost(cls, v: float) -> float:
         """Ensure monthly cost is positive."""
         if v <= 0:
-            raise ValueError('monthly_cost must be positive')
+            raise ValueError("monthly_cost must be positive")
         return v
 
     def calculate_monthly_cost(self, as_of_date: date) -> float:
@@ -101,24 +101,30 @@ class Facility(BaseEntity):
         current_month = as_of_date.replace(day=1)
 
         for cert in self.certifications:
-            if 'renewal_date' in cert and 'cost' in cert:
-                renewal_date = date.fromisoformat(cert['renewal_date']) if isinstance(cert['renewal_date'], str) else cert['renewal_date']
+            if "renewal_date" in cert and "cost" in cert:
+                renewal_date = (
+                    date.fromisoformat(cert["renewal_date"])
+                    if isinstance(cert["renewal_date"], str)
+                    else cert["renewal_date"]
+                )
                 renewal_month = renewal_date.replace(day=1)
 
                 if renewal_month == current_month:
-                    monthly_cert_cost += cert['cost']
+                    monthly_cert_cost += cert["cost"]
 
         return monthly_cert_cost
 
     def get_facility_metrics(self, as_of_date: date) -> Dict[str, Any]:
         """Get facility utilization and cost metrics."""
         return {
-            'total_monthly_cost': self.calculate_monthly_cost(as_of_date),
-            'cost_per_sqft': self.calculate_monthly_cost(as_of_date) / self.size_sqft if self.size_sqft else None,
-            'utilization_status': 'active' if self.is_active(as_of_date) else 'inactive',
-            'lease_end_date': self.lease_end_date,
-            'location': self.location,
-            'facility_type': self.facility_type,
+            "total_monthly_cost": self.calculate_monthly_cost(as_of_date),
+            "cost_per_sqft": (
+                self.calculate_monthly_cost(as_of_date) / self.size_sqft if self.size_sqft else None
+            ),
+            "utilization_status": "active" if self.is_active(as_of_date) else "inactive",
+            "lease_end_date": self.lease_end_date,
+            "location": self.location,
+            "facility_type": self.facility_type,
         }
 
 
@@ -153,12 +159,12 @@ class Software(BaseEntity):
     support_included: bool = True
     maintenance_percentage: Optional[float] = None
 
-    @field_validator('monthly_cost')
+    @field_validator("monthly_cost")
     @classmethod
     def validate_monthly_cost(cls, v: float) -> float:
         """Ensure monthly cost is positive."""
         if v <= 0:
-            raise ValueError('monthly_cost must be positive')
+            raise ValueError("monthly_cost must be positive")
         return v
 
     def calculate_monthly_cost(self, as_of_date: date) -> float:
@@ -190,12 +196,12 @@ class Software(BaseEntity):
 
         if days_until_renewal <= alert_days:
             return {
-                'software_name': self.software_name,
-                'vendor': self.vendor,
-                'renewal_date': self.contract_end_date,
-                'days_until_renewal': days_until_renewal,
-                'annual_cost': self.calculate_annual_cost(as_of_date),
-                'auto_renewal': self.auto_renewal,
+                "software_name": self.software_name,
+                "vendor": self.vendor,
+                "renewal_date": self.contract_end_date,
+                "days_until_renewal": days_until_renewal,
+                "annual_cost": self.calculate_annual_cost(as_of_date),
+                "auto_renewal": self.auto_renewal,
             }
 
         return None
@@ -234,12 +240,12 @@ class Equipment(BaseEntity):
     location: Optional[str] = None
     assigned_to: Optional[str] = None
 
-    @field_validator('cost')
+    @field_validator("cost")
     @classmethod
     def validate_cost(cls, v: float) -> float:
         """Ensure cost is positive."""
         if v <= 0:
-            raise ValueError('cost must be positive')
+            raise ValueError("cost must be positive")
         return v
 
     def calculate_monthly_depreciation(self, as_of_date: date) -> float:
@@ -251,7 +257,7 @@ class Equipment(BaseEntity):
         depreciation_end = date(
             self.purchase_date.year + self.depreciation_years,
             self.purchase_date.month,
-            self.purchase_date.day
+            self.purchase_date.day,
         )
 
         if as_of_date > depreciation_end:
@@ -280,9 +286,9 @@ class Equipment(BaseEntity):
     def calculate_total_monthly_cost(self, as_of_date: date) -> float:
         """Calculate total monthly cost including depreciation and maintenance."""
         return (
-            self.calculate_monthly_depreciation(as_of_date) +
-            self.calculate_monthly_maintenance(as_of_date) +
-            self.calculate_monthly_support(as_of_date)
+            self.calculate_monthly_depreciation(as_of_date)
+            + self.calculate_monthly_maintenance(as_of_date)
+            + self.calculate_monthly_support(as_of_date)
         )
 
     def get_current_book_value(self, as_of_date: date) -> float:
@@ -290,8 +296,9 @@ class Equipment(BaseEntity):
         if not self.depreciation_years:
             return self.cost
 
-        months_since_purchase = (as_of_date.year - self.purchase_date.year) * 12 + \
-                               (as_of_date.month - self.purchase_date.month)
+        months_since_purchase = (as_of_date.year - self.purchase_date.year) * 12 + (
+            as_of_date.month - self.purchase_date.month
+        )
 
         total_depreciation_months = self.depreciation_years * 12
 
@@ -306,16 +313,16 @@ class Equipment(BaseEntity):
     def get_equipment_summary(self, as_of_date: date) -> Dict[str, Any]:
         """Get comprehensive equipment summary."""
         return {
-            'name': self.name,
-            'category': self.category,
-            'vendor': self.vendor,
-            'purchase_date': self.purchase_date,
-            'original_cost': self.cost,
-            'current_book_value': self.get_current_book_value(as_of_date),
-            'monthly_depreciation': self.calculate_monthly_depreciation(as_of_date),
-            'monthly_maintenance': self.calculate_monthly_maintenance(as_of_date),
-            'total_monthly_cost': self.calculate_total_monthly_cost(as_of_date),
-            'location': self.location,
-            'assigned_to': self.assigned_to,
-            'warranty_end_date': self.warranty_end_date,
+            "name": self.name,
+            "category": self.category,
+            "vendor": self.vendor,
+            "purchase_date": self.purchase_date,
+            "original_cost": self.cost,
+            "current_book_value": self.get_current_book_value(as_of_date),
+            "monthly_depreciation": self.calculate_monthly_depreciation(as_of_date),
+            "monthly_maintenance": self.calculate_monthly_maintenance(as_of_date),
+            "total_monthly_cost": self.calculate_total_monthly_cost(as_of_date),
+            "location": self.location,
+            "assigned_to": self.assigned_to,
+            "warranty_end_date": self.warranty_end_date,
         }

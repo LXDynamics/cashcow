@@ -11,6 +11,7 @@ from ..models import BaseEntity, create_entity
 
 class DateSafeLoader(yaml.SafeLoader):
     """Custom YAML loader that handles dates properly."""
+
     pass
 
 
@@ -27,8 +28,8 @@ def datetime_constructor(loader, node):
 
 
 # Register date/datetime constructors
-DateSafeLoader.add_constructor('!date', date_constructor)
-DateSafeLoader.add_constructor('!datetime', datetime_constructor)
+DateSafeLoader.add_constructor("!date", date_constructor)
+DateSafeLoader.add_constructor("!datetime", datetime_constructor)
 
 
 class YamlEntityLoader:
@@ -63,7 +64,7 @@ class YamlEntityLoader:
                 return None
 
             # Add file path as metadata
-            data['_file_path'] = str(file_path)
+            data["_file_path"] = str(file_path)
 
             return create_entity(data)
 
@@ -121,14 +122,14 @@ class YamlEntityLoader:
             type_dir = self.entities_dir
 
             # Map entity types to directories
-            if entity.type in ['employee']:
-                type_dir = type_dir / 'expenses' / 'employees'
-            elif entity.type in ['grant', 'investment', 'sale', 'service']:
-                type_dir = type_dir / 'revenue' / f"{entity.type}s"
-            elif entity.type in ['facility', 'software', 'equipment']:
-                type_dir = type_dir / 'expenses' / f"{entity.type.lower()}s"
-            elif entity.type == 'project':
-                type_dir = type_dir / 'projects'
+            if entity.type in ["employee"]:
+                type_dir = type_dir / "expenses" / "employees"
+            elif entity.type in ["grant", "investment", "sale", "service"]:
+                type_dir = type_dir / "revenue" / f"{entity.type}s"
+            elif entity.type in ["facility", "software", "equipment"]:
+                type_dir = type_dir / "expenses" / f"{entity.type.lower()}s"
+            elif entity.type == "project":
+                type_dir = type_dir / "projects"
             else:
                 type_dir = type_dir / entity.type
 
@@ -136,7 +137,7 @@ class YamlEntityLoader:
             type_dir.mkdir(parents=True, exist_ok=True)
 
             # Generate filename from entity name
-            safe_name = entity.name.lower().replace(' ', '-').replace('/', '-')
+            safe_name = entity.name.lower().replace(" ", "-").replace("/", "-")
             file_path = type_dir / f"{safe_name}.yaml"
         else:
             file_path = Path(file_path)
@@ -144,17 +145,17 @@ class YamlEntityLoader:
 
         # Convert entity to dict and remove internal fields
         data = entity.to_dict()
-        data.pop('_file_path', None)
+        data.pop("_file_path", None)
 
         # Custom representer for dates
         def date_representer(dumper, value):
-            return dumper.represent_scalar('tag:yaml.org,2002:str', value.isoformat())
+            return dumper.represent_scalar("tag:yaml.org,2002:str", value.isoformat())
 
         yaml.add_representer(date, date_representer)
         yaml.add_representer(datetime, date_representer)
 
         # Write YAML file
-        with open(file_path, 'w') as f:
+        with open(file_path, "w") as f:
             yaml.dump(data, f, default_flow_style=False, sort_keys=False)
 
         return file_path
@@ -171,19 +172,19 @@ class YamlEntityLoader:
         type_dir = self.entities_dir
 
         # Map entity types to directories
-        if entity.type in ['employee']:
-            type_dir = type_dir / 'expenses' / 'employees'
-        elif entity.type in ['grant', 'investment', 'sale', 'service']:
-            type_dir = type_dir / 'revenue' / f"{entity.type}s"
-        elif entity.type in ['facility', 'software', 'equipment']:
-            type_dir = type_dir / 'expenses' / f"{entity.type.lower()}s"
-        elif entity.type == 'project':
-            type_dir = type_dir / 'projects'
+        if entity.type in ["employee"]:
+            type_dir = type_dir / "expenses" / "employees"
+        elif entity.type in ["grant", "investment", "sale", "service"]:
+            type_dir = type_dir / "revenue" / f"{entity.type}s"
+        elif entity.type in ["facility", "software", "equipment"]:
+            type_dir = type_dir / "expenses" / f"{entity.type.lower()}s"
+        elif entity.type == "project":
+            type_dir = type_dir / "projects"
         else:
             type_dir = type_dir / entity.type
 
         # Generate filename from entity name
-        safe_name = entity.name.lower().replace(' ', '-').replace('/', '-')
+        safe_name = entity.name.lower().replace(" ", "-").replace("/", "-")
         return type_dir / f"{safe_name}.yaml"
 
     def load_entity(self, file_path: Union[str, Path]) -> Optional[BaseEntity]:
@@ -208,7 +209,7 @@ class YamlEntityLoader:
                 return None
 
             # Add file path as metadata
-            data['_file_path'] = str(file_path)
+            data["_file_path"] = str(file_path)
 
             return create_entity(data)
 
@@ -256,7 +257,7 @@ class YamlEntityLoader:
         processed_data = data.copy()
 
         # Convert string dates to date objects
-        for field in ['start_date', 'end_date']:
+        for field in ["start_date", "end_date"]:
             if field in processed_data and isinstance(processed_data[field], str):
                 try:
                     processed_data[field] = date.fromisoformat(processed_data[field])
