@@ -23,7 +23,7 @@ class TestValidationError:
             entity_id="test_entity",
             entity_type="shareholder",
             field="total_shares",
-            message="Test error message"
+            message="Test error message",
         )
 
         assert error.entity_id == "test_entity"
@@ -39,7 +39,7 @@ class TestValidationError:
             entity_type="shareholder",
             field="total_shares",
             message="Must be positive",
-            suggestion="Set to positive value"
+            suggestion="Set to positive value",
         )
 
         result = str(error)
@@ -55,32 +55,17 @@ class TestValidationReport:
 
     def test_validation_report_creation(self):
         """Test creating validation report."""
-        report = ValidationReport(
-            is_valid=True,
-            errors=[],
-            warnings=[],
-            info=[],
-            summary={}
-        )
+        report = ValidationReport(is_valid=True, errors=[], warnings=[], info=[], summary={})
 
         assert report.is_valid is True
         assert report.total_issues == 0
 
     def test_add_error_changes_validity(self):
         """Test that adding error changes validity."""
-        report = ValidationReport(
-            is_valid=True,
-            errors=[],
-            warnings=[],
-            info=[],
-            summary={}
-        )
+        report = ValidationReport(is_valid=True, errors=[], warnings=[], info=[], summary={})
 
         error = ValidationError(
-            entity_id="test",
-            entity_type="test",
-            field="test",
-            message="Test error"
+            entity_id="test", entity_type="test", field="test", message="Test error"
         )
 
         report.add_error(error)
@@ -89,20 +74,14 @@ class TestValidationReport:
 
     def test_add_warning_does_not_change_validity(self):
         """Test that adding warning doesn't change validity."""
-        report = ValidationReport(
-            is_valid=True,
-            errors=[],
-            warnings=[],
-            info=[],
-            summary={}
-        )
+        report = ValidationReport(is_valid=True, errors=[], warnings=[], info=[], summary={})
 
         warning = ValidationError(
             entity_id="test",
             entity_type="test",
             field="test",
             message="Test warning",
-            severity="warning"
+            severity="warning",
         )
 
         report.add_error(warning)
@@ -119,23 +98,21 @@ class TestShareMathValidator:
         errors = validator.validate_ownership_totals([])
         assert len(errors) == 0
 
-    def test_validate_ownership_totals_no_shares(self):
-        """Test validation with shareholders having no shares."""
-        shareholders = [
+    def test_validate_shareholder_model_requires_positive_shares(self):
+        """Test that Shareholder model validates total_shares must be positive."""
+        import pytest
+        from pydantic import ValidationError
+
+        with pytest.raises(ValidationError) as exc_info:
             Shareholder(
                 type="shareholder",
                 name="Alice",
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=0,
-                share_class="common"
+                share_class="common",
             )
-        ]
-
-        validator = ShareMathValidator()
-        errors = validator.validate_ownership_totals(shareholders)
-        assert len(errors) == 1
-        assert "No shares found" in errors[0].message
+        assert "total_shares must be positive" in str(exc_info.value)
 
     def test_validate_ownership_totals_normal_case(self):
         """Test validation with normal ownership distribution."""
@@ -146,7 +123,7 @@ class TestShareMathValidator:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=8000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -154,8 +131,8 @@ class TestShareMathValidator:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=2000000,
-                share_class="common"
-            )
+                share_class="common",
+            ),
         ]
 
         validator = ShareMathValidator()
@@ -171,16 +148,16 @@ class TestShareMathValidator:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=1000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
                 name="Option Pool",
                 start_date=date.today(),
-                shareholder_type="option_pool",
+                shareholder_type="other",  # Using 'other' for option pool
                 total_shares=9000000,
-                share_class="common"
-            )
+                share_class="common",
+            ),
         ]
 
         validator = ShareMathValidator()
@@ -197,9 +174,9 @@ class TestShareMathValidator:
                 start_date=date.today(),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=8000000,
+                shares_outstanding=8000000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -216,9 +193,9 @@ class TestShareMathValidator:
                 start_date=date.today(),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=12000000,
+                shares_outstanding=12000000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -236,9 +213,9 @@ class TestShareMathValidator:
                 start_date=date.today(),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=9800000,
+                shares_outstanding=9800000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -261,10 +238,10 @@ class TestLiquidationPreferenceValidator:
                 start_date=date.today(),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=8000000,
+                shares_outstanding=8000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=1,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -281,10 +258,10 @@ class TestLiquidationPreferenceValidator:
                 start_date=date.today(),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=8000000,
+                shares_outstanding=8000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=1,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             ),
             ShareClass(
                 type="share_class",
@@ -292,11 +269,11 @@ class TestLiquidationPreferenceValidator:
                 start_date=date.today(),
                 class_name="series_a",
                 shares_authorized=2000000,
-                shares_issued=2000000,
+                shares_outstanding=2000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=3,  # Gap from 1 to 3
-                voting_rights_per_share=1.0
-            )
+                voting_rights_per_share=1.0,
+            ),
         ]
 
         validator = LiquidationPreferenceValidator()
@@ -313,11 +290,11 @@ class TestLiquidationPreferenceValidator:
                 start_date=date.today(),
                 class_name="series_a",
                 shares_authorized=2000000,
-                shares_issued=2000000,
+                shares_outstanding=2000000,
                 liquidation_preference=2.0,
                 participating=True,
                 participation_cap=1.5,  # Cap less than preference
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -345,7 +322,7 @@ class TestVotingRightsValidator:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=0,
-                share_class="common"
+                share_class="common",
             )
         ]
 
@@ -363,7 +340,7 @@ class TestVotingRightsValidator:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=6000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -371,8 +348,8 @@ class TestVotingRightsValidator:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=4000000,
-                share_class="common"
-            )
+                share_class="common",
+            ),
         ]
 
         validator = VotingRightsValidator()
@@ -398,7 +375,7 @@ class TestCapTableValidator:
                 shareholder_type="founder",
                 total_shares=8000000,
                 share_class="common",
-                share_price=0.001
+                share_price=0.001,
             ),
             Shareholder(
                 type="shareholder",
@@ -407,8 +384,8 @@ class TestCapTableValidator:
                 shareholder_type="founder",
                 total_shares=2000000,
                 share_class="common",
-                share_price=0.001
-            )
+                share_price=0.001,
+            ),
         ]
 
         self.valid_share_classes = [
@@ -418,10 +395,10 @@ class TestCapTableValidator:
                 start_date=date.today() - timedelta(days=365),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=10000000,
+                shares_outstanding=10000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=1,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -479,10 +456,10 @@ class TestCapTableValidator:
             start_date=date.today(),
             class_name="invalid",
             shares_authorized=-1000000,  # Invalid negative authorized
-            shares_issued=2000000,
+            shares_outstanding=2000000,
             liquidation_preference=-1.0,  # Invalid negative preference
             voting_rights_per_share=-1.0,  # Invalid negative voting rights
-            anti_dilution_provision="invalid_provision"  # Invalid provision
+            anti_dilution_provision="invalid_provision",  # Invalid provision
         )
 
         errors = self.validator.validate_entity_consistency(invalid_share_class)
@@ -513,7 +490,7 @@ class TestCapTableValidator:
             price_per_share=1.0,
             pre_money_valuation=9000000.0,
             post_money_valuation=10000000.0,
-            share_class="series_seed"
+            share_class="series_seed",
         )
 
         errors = self.validator.validate_entity_consistency(funding_round)
@@ -526,12 +503,12 @@ class TestCapTableValidator:
             name="Invalid Seed Round",
             start_date=date.today(),
             round_type="seed",
-            investment_amount=1000000.0,
+            amount_raised=1000000.0,
             shares_issued=1000000,
             price_per_share=1.0,
             pre_money_valuation=9000000.0,
             post_money_valuation=12000000.0,  # Incorrect post-money (should be 10M)
-            share_class="series_seed"
+            share_class="series_seed",
         )
 
         errors = self.validator.validate_entity_consistency(funding_round)
@@ -547,19 +524,19 @@ class TestCapTableValidator:
         self.setUp()
 
         all_entities = (
-            self.valid_shareholders +
-            self.valid_share_classes +
-            self.valid_funding_rounds +
-            self.valid_investments
+            self.valid_shareholders
+            + self.valid_share_classes
+            + self.valid_funding_rounds
+            + self.valid_investments
         )
 
         report = self.validator.validate_complete_cap_table(all_entities)
 
         assert report.is_valid is True
         assert len(report.errors) == 0
-        assert report.summary['total_entities'] == len(all_entities)
-        assert report.summary['shareholders'] == len(self.valid_shareholders)
-        assert report.summary['share_classes'] == len(self.valid_share_classes)
+        assert report.summary["total_entities"] == len(all_entities)
+        assert report.summary["shareholders"] == len(self.valid_shareholders)
+        assert report.summary["share_classes"] == len(self.valid_share_classes)
 
     def test_validate_complete_cap_table_cross_entity_errors(self):
         """Test complete cap table validation with cross-entity reference errors."""
@@ -572,14 +549,10 @@ class TestCapTableValidator:
             start_date=date.today(),
             shareholder_type="founder",
             total_shares=1000000,
-            share_class="nonexistent_class"  # Invalid reference
+            share_class="nonexistent_class",  # Invalid reference
         )
 
-        all_entities = (
-            self.valid_shareholders +
-            [invalid_shareholder] +
-            self.valid_share_classes
-        )
+        all_entities = self.valid_shareholders + [invalid_shareholder] + self.valid_share_classes
 
         report = self.validator.validate_complete_cap_table(all_entities)
 
@@ -600,7 +573,7 @@ class TestCapTableValidator:
 
         assert isinstance(report, ValidationReport)
         assert report.is_valid is True
-        assert 'total_entities' in report.summary
+        assert "total_entities" in report.summary
 
         # Test string representation
         report_str = str(report)
@@ -621,10 +594,10 @@ class TestIntegrationScenarios:
                 start_date=date(2020, 1, 1),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=8000000,
+                shares_outstanding=8000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=1,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             ),
             ShareClass(
                 type="share_class",
@@ -632,15 +605,15 @@ class TestIntegrationScenarios:
                 start_date=date(2021, 6, 1),
                 class_name="series_a",
                 shares_authorized=2000000,
-                shares_issued=2000000,
+                shares_outstanding=2000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=2,
                 participating=True,
                 voting_rights_per_share=1.0,
                 convertible=True,
                 conversion_price=1.0,
-                anti_dilution_provision="weighted_average_broad"
-            )
+                anti_dilution_provision="weighted_average_broad",
+            ),
         ]
 
         shareholders = [
@@ -653,7 +626,7 @@ class TestIntegrationScenarios:
                 share_class="common",
                 vesting_start_date=date(2020, 1, 1),
                 vesting_cliff_months=12,
-                vesting_period_months=48
+                vesting_period_months=48,
             ),
             Shareholder(
                 type="shareholder",
@@ -664,7 +637,7 @@ class TestIntegrationScenarios:
                 share_class="common",
                 vesting_start_date=date(2020, 1, 1),
                 vesting_cliff_months=12,
-                vesting_period_months=48
+                vesting_period_months=48,
             ),
             Shareholder(
                 type="shareholder",
@@ -673,8 +646,8 @@ class TestIntegrationScenarios:
                 shareholder_type="investor",
                 total_shares=2000000,
                 share_class="series_a",
-                board_seats=1
-            )
+                board_seats=1,
+            ),
         ]
 
         funding_rounds = [
@@ -683,12 +656,12 @@ class TestIntegrationScenarios:
                 name="Series A",
                 start_date=date(2021, 6, 1),
                 round_type="series_a",
-                investment_amount=2000000.0,
+                amount_raised=2000000.0,
                 shares_issued=2000000,
                 price_per_share=1.0,
                 pre_money_valuation=8000000.0,
                 post_money_valuation=10000000.0,
-                share_class="series_a"
+                share_class="series_a",
             )
         ]
 
@@ -699,9 +672,9 @@ class TestIntegrationScenarios:
 
         # Should be valid complex cap table
         assert report.is_valid is True
-        assert report.summary['shareholders'] == 3
-        assert report.summary['share_classes'] == 2
-        assert report.summary['funding_rounds'] == 1
+        assert report.summary["shareholders"] == 3
+        assert report.summary["share_classes"] == 2
+        assert report.summary["funding_rounds"] == 1
 
     def test_down_round_scenario(self):
         """Test validation of down round scenario."""
@@ -711,25 +684,25 @@ class TestIntegrationScenarios:
                 name="Series A",
                 start_date=date(2021, 6, 1),
                 round_type="series_a",
-                investment_amount=2000000.0,
+                amount_raised=2000000.0,
                 shares_issued=2000000,
                 price_per_share=1.0,
                 pre_money_valuation=8000000.0,
                 post_money_valuation=10000000.0,
-                share_class="series_a"
+                share_class="series_a",
             ),
             FundingRound(
                 type="funding_round",
                 name="Series B (Down Round)",
                 start_date=date(2022, 6, 1),
                 round_type="series_b",
-                investment_amount=1000000.0,
+                amount_raised=1000000.0,
                 shares_issued=2500000,  # More shares for same amount
                 price_per_share=0.4,  # Significant price drop
                 pre_money_valuation=2000000.0,  # Down valuation
                 post_money_valuation=3000000.0,
-                share_class="series_b"
-            )
+                share_class="series_b",
+            ),
         ]
 
         validator = CapTableValidator()
@@ -765,29 +738,31 @@ class TestPerformanceScenarios:
                     start_date=date(2021, 1, 1),
                     shareholder_type="employee",
                     total_shares=1000,  # Small option grants
-                    share_class="common"
+                    share_class="common",
                 )
             )
 
         # Add founders
-        shareholders.extend([
-            Shareholder(
-                type="shareholder",
-                name="Founder Alice",
-                start_date=date(2020, 1, 1),
-                shareholder_type="founder",
-                total_shares=4000000,
-                share_class="common"
-            ),
-            Shareholder(
-                type="shareholder",
-                name="Founder Bob",
-                start_date=date(2020, 1, 1),
-                shareholder_type="founder",
-                total_shares=4000000,
-                share_class="common"
-            )
-        ])
+        shareholders.extend(
+            [
+                Shareholder(
+                    type="shareholder",
+                    name="Founder Alice",
+                    start_date=date(2020, 1, 1),
+                    shareholder_type="founder",
+                    total_shares=4000000,
+                    share_class="common",
+                ),
+                Shareholder(
+                    type="shareholder",
+                    name="Founder Bob",
+                    start_date=date(2020, 1, 1),
+                    shareholder_type="founder",
+                    total_shares=4000000,
+                    share_class="common",
+                ),
+            ]
+        )
 
         share_classes = [
             ShareClass(
@@ -796,10 +771,10 @@ class TestPerformanceScenarios:
                 start_date=date(2020, 1, 1),
                 class_name="common",
                 shares_authorized=10000000,
-                shares_issued=9000000,  # Including employee options
+                shares_outstanding=9000000,  # Including employee options
                 liquidation_preference=1.0,
                 liquidation_seniority=1,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -809,6 +784,7 @@ class TestPerformanceScenarios:
 
         # Measure validation time
         import time
+
         start_time = time.time()
         report = validator.validate_complete_cap_table(all_entities)
         end_time = time.time()
@@ -817,8 +793,8 @@ class TestPerformanceScenarios:
 
         # Should complete validation in reasonable time (< 1 second for this test)
         assert validation_time < 1.0
-        assert report.summary['shareholders'] == 1002
-        assert report.summary['total_entities'] == 1003
+        assert report.summary["shareholders"] == 1002
+        assert report.summary["total_entities"] == 1003
 
         # Should handle large cap table without errors
         assert len(report.errors) == 0

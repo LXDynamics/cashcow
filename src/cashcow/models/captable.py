@@ -40,43 +40,43 @@ class ShareClass(BaseEntity):
     tag_along_rights: bool = False
     drag_along_rights: bool = False
 
-    @field_validator('shares_authorized')
+    @field_validator("shares_authorized")
     @classmethod
     def validate_shares_authorized(cls, v: int) -> int:
         """Ensure shares authorized is positive."""
         if v <= 0:
-            raise ValueError('shares_authorized must be positive')
+            raise ValueError("shares_authorized must be positive")
         return v
 
-    @field_validator('shares_outstanding')
+    @field_validator("shares_outstanding")
     @classmethod
     def validate_shares_outstanding(cls, v: int) -> int:
         """Ensure shares outstanding is non-negative."""
         if v < 0:
-            raise ValueError('shares_outstanding cannot be negative')
+            raise ValueError("shares_outstanding cannot be negative")
         return v
 
-    @field_validator('liquidation_preference')
+    @field_validator("liquidation_preference")
     @classmethod
     def validate_liquidation_preference(cls, v: float) -> float:
         """Ensure liquidation preference is reasonable."""
         if v < 0 or v > 10:
-            raise ValueError('liquidation_preference must be between 0 and 10')
+            raise ValueError("liquidation_preference must be between 0 and 10")
         return v
 
-    @field_validator('voting_rights_per_share')
+    @field_validator("voting_rights_per_share")
     @classmethod
     def validate_voting_rights(cls, v: float) -> float:
         """Ensure voting rights is reasonable."""
         if v < 0 or v > 100:
-            raise ValueError('voting_rights_per_share must be between 0 and 100')
+            raise ValueError("voting_rights_per_share must be between 0 and 100")
         return v
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_outstanding_vs_authorized(self):
         """Ensure outstanding shares don't exceed authorized."""
         if self.shares_outstanding > self.shares_authorized:
-            raise ValueError('shares_outstanding cannot exceed shares_authorized')
+            raise ValueError("shares_outstanding cannot exceed shares_authorized")
         return self
 
     @computed_field
@@ -109,11 +109,11 @@ class ShareClass(BaseEntity):
     def get_preference_coverage(self, company_value: float) -> float:
         """Calculate liquidation preference coverage ratio."""
         if self.shares_outstanding == 0:
-            return float('inf')
+            return float("inf")
 
         total_preference = self.liquidation_preference * self.par_value * self.shares_outstanding
         if total_preference == 0:
-            return float('inf')
+            return float("inf")
 
         return company_value / total_preference
 
@@ -162,39 +162,39 @@ class Shareholder(BaseEntity):
     drag_along_rights: bool = False
     anti_dilution_rights: bool = False
 
-    @field_validator('shareholder_type')
+    @field_validator("shareholder_type")
     @classmethod
     def validate_shareholder_type(cls, v: str) -> str:
         """Ensure shareholder type is valid."""
-        valid_types = ['founder', 'employee', 'investor', 'advisor', 'consultant', 'other']
+        valid_types = ["founder", "employee", "investor", "advisor", "consultant", "other"]
         if v.lower() not in valid_types:
-            raise ValueError(f'shareholder_type must be one of: {valid_types}')
+            raise ValueError(f"shareholder_type must be one of: {valid_types}")
         return v.lower()
 
-    @field_validator('total_shares')
+    @field_validator("total_shares")
     @classmethod
     def validate_total_shares(cls, v: int) -> int:
         """Ensure total shares is positive."""
         if v <= 0:
-            raise ValueError('total_shares must be positive')
+            raise ValueError("total_shares must be positive")
         return v
 
-    @field_validator('board_seats')
+    @field_validator("board_seats")
     @classmethod
     def validate_board_seats(cls, v: int) -> int:
         """Ensure board seats is non-negative."""
         if v < 0:
-            raise ValueError('board_seats cannot be negative')
+            raise ValueError("board_seats cannot be negative")
         return v
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_vesting_consistency(self):
         """Ensure vesting parameters are consistent."""
         if self.vested_shares is not None:
             if self.vested_shares > self.total_shares:
-                raise ValueError('vested_shares cannot exceed total_shares')
+                raise ValueError("vested_shares cannot exceed total_shares")
             if self.vested_shares < 0:
-                raise ValueError('vested_shares cannot be negative')
+                raise ValueError("vested_shares cannot be negative")
         return self
 
     def calculate_ownership_percentage(self, total_shares: int) -> float:
@@ -206,7 +206,7 @@ class Shareholder(BaseEntity):
     def get_voting_power(self, share_classes: Dict[str, Any]) -> float:
         """Calculate voting power based on share class voting rights."""
         share_class_data = share_classes.get(self.share_class, {})
-        voting_rights_per_share = share_class_data.get('voting_rights_per_share', 1.0)
+        voting_rights_per_share = share_class_data.get("voting_rights_per_share", 1.0)
         return self.total_shares * voting_rights_per_share
 
     def calculate_vested_shares(self, as_of_date: date) -> int:
@@ -218,8 +218,9 @@ class Shareholder(BaseEntity):
             return self.total_shares
 
         # Calculate months since acquisition
-        months_elapsed = (as_of_date.year - self.acquisition_date.year) * 12 + \
-                        (as_of_date.month - self.acquisition_date.month)
+        months_elapsed = (as_of_date.year - self.acquisition_date.year) * 12 + (
+            as_of_date.month - self.acquisition_date.month
+        )
 
         # Apply cliff
         if months_elapsed < self.cliff_months:
@@ -235,9 +236,9 @@ class Shareholder(BaseEntity):
     def get_liquidation_proceeds(self, exit_value: float, waterfall: Dict[str, Any]) -> float:
         """Calculate liquidation proceeds for this shareholder."""
         # This is a simplified calculation - full implementation would be in liquidation calculator
-        share_class_data = waterfall.get('share_classes', {}).get(self.share_class, {})
-        total_class_shares = share_class_data.get('total_shares', 1)
-        class_proceeds = waterfall.get('proceeds_by_class', {}).get(self.share_class, 0.0)
+        share_class_data = waterfall.get("share_classes", {}).get(self.share_class, {})
+        total_class_shares = share_class_data.get("total_shares", 1)
+        class_proceeds = waterfall.get("proceeds_by_class", {}).get(self.share_class, 0.0)
 
         if total_class_shares == 0:
             return 0.0
@@ -296,48 +297,59 @@ class FundingRound(BaseEntity):
     option_pool_increase: Optional[float] = None  # Percentage increase
     option_pool_pre_money: bool = True  # Whether option pool comes from pre-money
 
-    @field_validator('round_type')
+    @field_validator("round_type")
     @classmethod
     def validate_round_type(cls, v: str) -> str:
         """Ensure round type is valid."""
-        valid_types = ['pre_seed', 'seed', 'series_a', 'series_b', 'series_c', 'series_d',
-                      'bridge', 'convertible', 'other']
+        valid_types = [
+            "pre_seed",
+            "seed",
+            "series_a",
+            "series_b",
+            "series_c",
+            "series_d",
+            "bridge",
+            "convertible",
+            "other",
+        ]
         if v.lower() not in valid_types:
-            raise ValueError(f'round_type must be one of: {valid_types}')
+            raise ValueError(f"round_type must be one of: {valid_types}")
         return v.lower()
 
-    @field_validator('amount_raised')
+    @field_validator("amount_raised")
     @classmethod
     def validate_amount_raised(cls, v: float) -> float:
         """Ensure amount raised is positive."""
         if v <= 0:
-            raise ValueError('amount_raised must be positive')
+            raise ValueError("amount_raised must be positive")
         return v
 
-    @field_validator('anti_dilution_provision')
+    @field_validator("anti_dilution_provision")
     @classmethod
     def validate_anti_dilution(cls, v: str) -> str:
         """Ensure anti-dilution provision is valid."""
-        valid_provisions = ['none', 'weighted_average', 'ratchet']
+        valid_provisions = ["none", "weighted_average", "ratchet"]
         if v.lower() not in valid_provisions:
-            raise ValueError(f'anti_dilution_provision must be one of: {valid_provisions}')
+            raise ValueError(f"anti_dilution_provision must be one of: {valid_provisions}")
         return v.lower()
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_valuation_consistency(self):
         """Ensure valuation fields are consistent."""
         if self.pre_money_valuation is None and self.post_money_valuation is None:
-            raise ValueError('Either pre_money_valuation or post_money_valuation must be provided')
+            raise ValueError("Either pre_money_valuation or post_money_valuation must be provided")
 
         if self.pre_money_valuation is not None and self.post_money_valuation is not None:
             expected_post_money = self.pre_money_valuation + self.amount_raised
             if abs(self.post_money_valuation - expected_post_money) > 0.01:
-                raise ValueError('post_money_valuation must equal pre_money_valuation + amount_raised')
+                raise ValueError(
+                    "post_money_valuation must equal pre_money_valuation + amount_raised"
+                )
 
         if self.shares_issued is not None and self.price_per_share is not None:
             expected_amount = self.shares_issued * self.price_per_share
             if abs(expected_amount - self.amount_raised) > 0.01:
-                raise ValueError('shares_issued * price_per_share must equal amount_raised')
+                raise ValueError("shares_issued * price_per_share must equal amount_raised")
 
         return self
 
@@ -363,7 +375,7 @@ class FundingRound(BaseEntity):
 
     def calculate_dilution_impact(self, existing_cap_table: Dict[str, Any]) -> Dict[str, float]:
         """Calculate dilution impact on existing shareholders."""
-        total_existing_shares = existing_cap_table.get('total_shares', 0)
+        total_existing_shares = existing_cap_table.get("total_shares", 0)
 
         if total_existing_shares == 0:
             return {}
@@ -383,7 +395,7 @@ class FundingRound(BaseEntity):
 
         # Calculate dilution for each shareholder
         dilution_impact = {}
-        for shareholder_name, shares in existing_cap_table.get('shareholders', {}).items():
+        for shareholder_name, shares in existing_cap_table.get("shareholders", {}).items():
             pre_ownership = (shares / total_existing_shares) * 100
             post_ownership = (shares / total_post_round_shares) * 100
             dilution = pre_ownership - post_ownership
@@ -400,12 +412,12 @@ class FundingRound(BaseEntity):
     def calculate_valuation_metrics(self) -> Dict[str, float]:
         """Calculate key valuation metrics for the round."""
         return {
-            'pre_money_valuation': self.computed_pre_money_valuation,
-            'post_money_valuation': self.computed_post_money_valuation,
-            'amount_raised': self.amount_raised,
-            'price_per_share': self.price_per_share or 0.0,
-            'shares_issued': self.shares_issued or 0,
-            'liquidation_preference': self.liquidation_preference,
+            "pre_money_valuation": self.computed_pre_money_valuation,
+            "post_money_valuation": self.computed_post_money_valuation,
+            "amount_raised": self.amount_raised,
+            "price_per_share": self.price_per_share or 0.0,
+            "shares_issued": self.shares_issued or 0,
+            "liquidation_preference": self.liquidation_preference,
         }
 
     def validate_round_math(self) -> List[str]:
@@ -429,15 +441,15 @@ class FundingRound(BaseEntity):
 
 # Entity type mapping for cap table entities
 CAPTABLE_ENTITY_TYPES = {
-    'shareholder': Shareholder,
-    'share_class': ShareClass,
-    'funding_round': FundingRound,
+    "shareholder": Shareholder,
+    "share_class": ShareClass,
+    "funding_round": FundingRound,
 }
 
 
 def create_captable_entity(data: Dict[str, Any]) -> BaseEntity:
     """Create the appropriate cap table entity type from a dictionary."""
-    entity_type = data.get('type', '').lower()
+    entity_type = data.get("type", "").lower()
 
     if entity_type in CAPTABLE_ENTITY_TYPES:
         entity_class = CAPTABLE_ENTITY_TYPES[entity_type]

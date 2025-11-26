@@ -46,13 +46,13 @@ class ValidationReport:
 
     def __post_init__(self):
         """Post-init processing."""
-        if not hasattr(self, 'errors'):
+        if not hasattr(self, "errors"):
             self.errors = []
-        if not hasattr(self, 'warnings'):
+        if not hasattr(self, "warnings"):
             self.warnings = []
-        if not hasattr(self, 'info'):
+        if not hasattr(self, "info"):
             self.info = []
-        if not hasattr(self, 'summary'):
+        if not hasattr(self, "summary"):
             self.summary = {}
 
     @property
@@ -75,7 +75,9 @@ class ValidationReport:
         lines = []
         lines.append("Cap Table Validation Report")
         lines.append(f"Status: {'✓ VALID' if self.is_valid else '✗ INVALID'}")
-        lines.append(f"Issues: {len(self.errors)} errors, {len(self.warnings)} warnings, {len(self.info)} info")
+        lines.append(
+            f"Issues: {len(self.errors)} errors, {len(self.warnings)} warnings, {len(self.info)} info"
+        )
         lines.append("")
 
         for error in self.errors:
@@ -97,7 +99,7 @@ class ValidationReport:
 class CapTableValidator:
     """Main validation coordinator for cap table entities."""
 
-    OWNERSHIP_TOLERANCE = Decimal('0.0001')  # 0.01% tolerance for ownership calculations
+    OWNERSHIP_TOLERANCE = Decimal("0.0001")  # 0.01% tolerance for ownership calculations
 
     def __init__(self):
         """Initialize cap table validator."""
@@ -124,11 +126,11 @@ class CapTableValidator:
 
         # Generate summary statistics
         report.summary = {
-            'total_entities': len(entities),
-            'shareholders': len(shareholders),
-            'share_classes': len(share_classes),
-            'funding_rounds': len(funding_rounds),
-            'investments': len(investments),
+            "total_entities": len(entities),
+            "shareholders": len(shareholders),
+            "share_classes": len(share_classes),
+            "funding_rounds": len(funding_rounds),
+            "investments": len(investments),
         }
 
         # Validate individual entity consistency
@@ -198,51 +200,68 @@ class CapTableValidator:
 
         # Basic field validation
         if shareholder.total_shares <= 0:
-            errors.append(ValidationError(
-                entity_id=shareholder.name,
-                entity_type="shareholder",
-                field="total_shares",
-                message="Total shares must be positive",
-                suggestion="Set total_shares to a positive integer"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=shareholder.name,
+                    entity_type="shareholder",
+                    field="total_shares",
+                    message="Total shares must be positive",
+                    suggestion="Set total_shares to a positive integer",
+                )
+            )
 
-        if shareholder.purchase_price_per_share is not None and shareholder.purchase_price_per_share <= 0:
-            errors.append(ValidationError(
-                entity_id=shareholder.name,
-                entity_type="shareholder",
-                field="purchase_price_per_share",
-                message="Purchase price per share must be positive",
-                suggestion="Set purchase_price_per_share to a positive value or null"
-            ))
+        if (
+            shareholder.purchase_price_per_share is not None
+            and shareholder.purchase_price_per_share <= 0
+        ):
+            errors.append(
+                ValidationError(
+                    entity_id=shareholder.name,
+                    entity_type="shareholder",
+                    field="purchase_price_per_share",
+                    message="Purchase price per share must be positive",
+                    suggestion="Set purchase_price_per_share to a positive value or null",
+                )
+            )
 
         # Vesting validation - check if the shareholder has acquisition_date to compare with
-        if hasattr(shareholder, 'acquisition_date') and shareholder.acquisition_date and shareholder.acquisition_date < shareholder.start_date:
-            errors.append(ValidationError(
-                entity_id=shareholder.name,
-                entity_type="shareholder",
-                field="acquisition_date",
-                message="Acquisition date cannot be before shareholder start date",
-                suggestion="Align acquisition date with or after shareholder start date"
-            ))
+        if (
+            hasattr(shareholder, "acquisition_date")
+            and shareholder.acquisition_date
+            and shareholder.acquisition_date < shareholder.start_date
+        ):
+            errors.append(
+                ValidationError(
+                    entity_id=shareholder.name,
+                    entity_type="shareholder",
+                    field="acquisition_date",
+                    message="Acquisition date cannot be before shareholder start date",
+                    suggestion="Align acquisition date with or after shareholder start date",
+                )
+            )
 
         if shareholder.cliff_months and shareholder.cliff_months < 0:
-            errors.append(ValidationError(
-                entity_id=shareholder.name,
-                entity_type="shareholder",
-                field="cliff_months",
-                message="Vesting cliff months cannot be negative",
-                suggestion="Set to 0 for no cliff or positive value for cliff period"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=shareholder.name,
+                    entity_type="shareholder",
+                    field="cliff_months",
+                    message="Vesting cliff months cannot be negative",
+                    suggestion="Set to 0 for no cliff or positive value for cliff period",
+                )
+            )
 
         # Board seats validation
         if shareholder.board_seats and shareholder.board_seats < 0:
-            errors.append(ValidationError(
-                entity_id=shareholder.name,
-                entity_type="shareholder",
-                field="board_seats",
-                message="Board seats cannot be negative",
-                suggestion="Set to 0 for no board seats or positive value"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=shareholder.name,
+                    entity_type="shareholder",
+                    field="board_seats",
+                    message="Board seats cannot be negative",
+                    suggestion="Set to 0 for no board seats or positive value",
+                )
+            )
 
         return errors
 
@@ -252,53 +271,69 @@ class CapTableValidator:
 
         # Basic field validation
         if share_class.shares_authorized <= 0:
-            errors.append(ValidationError(
-                entity_id=share_class.name,
-                entity_type="share_class",
-                field="shares_authorized",
-                message="Authorized shares must be positive",
-                suggestion="Set shares_authorized to a positive integer"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=share_class.name,
+                    entity_type="share_class",
+                    field="shares_authorized",
+                    message="Authorized shares must be positive",
+                    suggestion="Set shares_authorized to a positive integer",
+                )
+            )
 
         if share_class.liquidation_preference <= 0:
-            errors.append(ValidationError(
-                entity_id=share_class.name,
-                entity_type="share_class",
-                field="liquidation_preference",
-                message="Liquidation preference must be positive",
-                suggestion="Set liquidation_preference to 1.0 for standard preference"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=share_class.name,
+                    entity_type="share_class",
+                    field="liquidation_preference",
+                    message="Liquidation preference must be positive",
+                    suggestion="Set liquidation_preference to 1.0 for standard preference",
+                )
+            )
 
         # Voting rights validation
         if share_class.voting_rights_per_share < 0:
-            errors.append(ValidationError(
-                entity_id=share_class.name,
-                entity_type="share_class",
-                field="voting_rights_per_share",
-                message="Voting rights per share cannot be negative",
-                suggestion="Set to 0 for non-voting shares or positive value"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=share_class.name,
+                    entity_type="share_class",
+                    field="voting_rights_per_share",
+                    message="Voting rights per share cannot be negative",
+                    suggestion="Set to 0 for non-voting shares or positive value",
+                )
+            )
 
         # Conversion validation
         if share_class.conversion_ratio is not None and share_class.conversion_ratio <= 0:
-            errors.append(ValidationError(
-                entity_id=share_class.name,
-                entity_type="share_class",
-                field="conversion_ratio",
-                message="Conversion ratio must be positive",
-                suggestion="Set conversion_ratio to positive value or null if not convertible"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=share_class.name,
+                    entity_type="share_class",
+                    field="conversion_ratio",
+                    message="Conversion ratio must be positive",
+                    suggestion="Set conversion_ratio to positive value or null if not convertible",
+                )
+            )
 
         # Anti-dilution validation
-        valid_antidilution = {"none", "weighted_average_broad", "weighted_average_narrow", "full_ratchet", None}
+        valid_antidilution = {
+            "none",
+            "weighted_average_broad",
+            "weighted_average_narrow",
+            "full_ratchet",
+            None,
+        }
         if share_class.anti_dilution_provision not in valid_antidilution:
-            errors.append(ValidationError(
-                entity_id=share_class.name,
-                entity_type="share_class",
-                field="anti_dilution_provision",
-                message=f"Invalid anti-dilution provision: {share_class.anti_dilution_provision}",
-                suggestion=f"Use one of: {', '.join(valid_antidilution)}"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=share_class.name,
+                    entity_type="share_class",
+                    field="anti_dilution_provision",
+                    message=f"Invalid anti-dilution provision: {share_class.anti_dilution_provision}",
+                    suggestion=f"Use one of: {', '.join(valid_antidilution)}",
+                )
+            )
 
         return errors
 
@@ -308,73 +343,90 @@ class CapTableValidator:
 
         # Basic field validation
         if funding_round.amount_raised <= 0:
-            errors.append(ValidationError(
-                entity_id=funding_round.name,
-                entity_type="funding_round",
-                field="amount_raised",
-                message="Amount raised must be positive",
-                suggestion="Set amount_raised to a positive value"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=funding_round.name,
+                    entity_type="funding_round",
+                    field="amount_raised",
+                    message="Amount raised must be positive",
+                    suggestion="Set amount_raised to a positive value",
+                )
+            )
 
         if funding_round.shares_issued is not None and funding_round.shares_issued <= 0:
-            errors.append(ValidationError(
-                entity_id=funding_round.name,
-                entity_type="funding_round",
-                field="shares_issued",
-                message="Shares issued must be positive",
-                suggestion="Set shares_issued to a positive integer"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=funding_round.name,
+                    entity_type="funding_round",
+                    field="shares_issued",
+                    message="Shares issued must be positive",
+                    suggestion="Set shares_issued to a positive integer",
+                )
+            )
 
         if funding_round.price_per_share is not None and funding_round.price_per_share <= 0:
-            errors.append(ValidationError(
-                entity_id=funding_round.name,
-                entity_type="funding_round",
-                field="price_per_share",
-                message="Price per share must be positive",
-                suggestion="Set price_per_share to a positive value"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=funding_round.name,
+                    entity_type="funding_round",
+                    field="price_per_share",
+                    message="Price per share must be positive",
+                    suggestion="Set price_per_share to a positive value",
+                )
+            )
 
         # Valuation validation
         if funding_round.pre_money_valuation is not None and funding_round.pre_money_valuation <= 0:
-            errors.append(ValidationError(
-                entity_id=funding_round.name,
-                entity_type="funding_round",
-                field="pre_money_valuation",
-                message="Pre-money valuation must be positive",
-                suggestion="Set pre_money_valuation to a positive value"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=funding_round.name,
+                    entity_type="funding_round",
+                    field="pre_money_valuation",
+                    message="Pre-money valuation must be positive",
+                    suggestion="Set pre_money_valuation to a positive value",
+                )
+            )
 
-        if funding_round.post_money_valuation is not None and funding_round.post_money_valuation <= 0:
-            errors.append(ValidationError(
-                entity_id=funding_round.name,
-                entity_type="funding_round",
-                field="post_money_valuation",
-                message="Post-money valuation must be positive",
-                suggestion="Set post_money_valuation to a positive value"
-            ))
+        if (
+            funding_round.post_money_valuation is not None
+            and funding_round.post_money_valuation <= 0
+        ):
+            errors.append(
+                ValidationError(
+                    entity_id=funding_round.name,
+                    entity_type="funding_round",
+                    field="post_money_valuation",
+                    message="Post-money valuation must be positive",
+                    suggestion="Set post_money_valuation to a positive value",
+                )
+            )
 
         # Math consistency validation
         if all([funding_round.pre_money_valuation, funding_round.post_money_valuation]):
             expected_post_money = funding_round.pre_money_valuation + funding_round.amount_raised
             if abs(funding_round.post_money_valuation - expected_post_money) > 1000:
-                errors.append(ValidationError(
-                    entity_id=funding_round.name,
-                    entity_type="funding_round",
-                    field="post_money_valuation",
-                    message=f"Post-money valuation {funding_round.post_money_valuation:,.2f} doesn't match pre-money + investment ({expected_post_money:,.2f})",
-                    suggestion="Ensure post_money_valuation = pre_money_valuation + amount_raised"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=funding_round.name,
+                        entity_type="funding_round",
+                        field="post_money_valuation",
+                        message=f"Post-money valuation {funding_round.post_money_valuation:,.2f} doesn't match pre-money + investment ({expected_post_money:,.2f})",
+                        suggestion="Ensure post_money_valuation = pre_money_valuation + amount_raised",
+                    )
+                )
 
         if all([funding_round.shares_issued, funding_round.price_per_share]):
             expected_shares_value = funding_round.shares_issued * funding_round.price_per_share
             if abs(funding_round.amount_raised - expected_shares_value) > 1000:
-                errors.append(ValidationError(
-                    entity_id=funding_round.name,
-                    entity_type="funding_round",
-                    field="amount_raised",
-                    message=f"Amount raised {funding_round.amount_raised:,.2f} doesn't match shares × price ({expected_shares_value:,.2f})",
-                    suggestion="Ensure amount_raised = shares_issued × price_per_share"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=funding_round.name,
+                        entity_type="funding_round",
+                        field="amount_raised",
+                        message=f"Amount raised {funding_round.amount_raised:,.2f} doesn't match shares × price ({expected_shares_value:,.2f})",
+                        suggestion="Ensure amount_raised = shares_issued × price_per_share",
+                    )
+                )
 
         return errors
 
@@ -384,53 +436,63 @@ class CapTableValidator:
 
         # Basic investment validation
         if investment.amount <= 0:
-            errors.append(ValidationError(
-                entity_id=investment.name,
-                entity_type="investment",
-                field="amount",
-                message="Investment amount must be positive",
-                suggestion="Set amount to a positive value"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=investment.name,
+                    entity_type="investment",
+                    field="amount",
+                    message="Investment amount must be positive",
+                    suggestion="Set amount to a positive value",
+                )
+            )
 
         # Cap table field validation
         if investment.shares_issued is not None and investment.shares_issued <= 0:
-            errors.append(ValidationError(
-                entity_id=investment.name,
-                entity_type="investment",
-                field="shares_issued",
-                message="Shares issued must be positive",
-                suggestion="Set shares_issued to a positive integer or null"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=investment.name,
+                    entity_type="investment",
+                    field="shares_issued",
+                    message="Shares issued must be positive",
+                    suggestion="Set shares_issued to a positive integer or null",
+                )
+            )
 
         if investment.price_per_share is not None and investment.price_per_share <= 0:
-            errors.append(ValidationError(
-                entity_id=investment.name,
-                entity_type="investment",
-                field="price_per_share",
-                message="Price per share must be positive",
-                suggestion="Set price_per_share to a positive value or null"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=investment.name,
+                    entity_type="investment",
+                    field="price_per_share",
+                    message="Price per share must be positive",
+                    suggestion="Set price_per_share to a positive value or null",
+                )
+            )
 
         if investment.liquidation_preference is not None and investment.liquidation_preference <= 0:
-            errors.append(ValidationError(
-                entity_id=investment.name,
-                entity_type="investment",
-                field="liquidation_preference",
-                message="Liquidation preference must be positive",
-                suggestion="Set liquidation_preference to 1.0 or higher"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=investment.name,
+                    entity_type="investment",
+                    field="liquidation_preference",
+                    message="Liquidation preference must be positive",
+                    suggestion="Set liquidation_preference to 1.0 or higher",
+                )
+            )
 
         # Math consistency for cap table fields
         if all([investment.shares_issued, investment.price_per_share]):
             expected_amount = investment.shares_issued * investment.price_per_share
             if abs(investment.amount - expected_amount) > 1000:
-                errors.append(ValidationError(
-                    entity_id=investment.name,
-                    entity_type="investment",
-                    field="amount",
-                    message=f"Investment amount {investment.amount:,.2f} doesn't match shares × price ({expected_amount:,.2f})",
-                    suggestion="Ensure amount = shares_issued × price_per_share"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=investment.name,
+                        entity_type="investment",
+                        field="amount",
+                        message=f"Investment amount {investment.amount:,.2f} doesn't match shares × price ({expected_amount:,.2f})",
+                        suggestion="Ensure amount = shares_issued × price_per_share",
+                    )
+                )
 
         return errors
 
@@ -439,7 +501,7 @@ class CapTableValidator:
         shareholders: List[Shareholder],
         share_classes: List[ShareClass],
         funding_rounds: List[FundingRound],
-        investments: List[Investment]
+        investments: List[Investment],
     ) -> List[ValidationError]:
         """Validate consistency across different entity types."""
         errors = []
@@ -451,36 +513,42 @@ class CapTableValidator:
         # Validate shareholder share class references
         for shareholder in shareholders:
             if shareholder.share_class not in share_class_names:
-                errors.append(ValidationError(
-                    entity_id=shareholder.name,
-                    entity_type="shareholder",
-                    field="share_class",
-                    message=f"Referenced share class '{shareholder.share_class}' not found",
-                    suggestion=f"Create share class '{shareholder.share_class}' or update reference"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=shareholder.name,
+                        entity_type="shareholder",
+                        field="share_class",
+                        message=f"Referenced share class '{shareholder.share_class}' not found",
+                        suggestion=f"Create share class '{shareholder.share_class}' or update reference",
+                    )
+                )
 
         # Validate funding round share class references
         for funding_round in funding_rounds:
             if funding_round.share_class not in share_class_names:
-                errors.append(ValidationError(
-                    entity_id=funding_round.name,
-                    entity_type="funding_round",
-                    field="share_class",
-                    message=f"Referenced share class '{funding_round.share_class}' not found",
-                    suggestion=f"Create share class '{funding_round.share_class}' or update reference"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=funding_round.name,
+                        entity_type="funding_round",
+                        field="share_class",
+                        message=f"Referenced share class '{funding_round.share_class}' not found",
+                        suggestion=f"Create share class '{funding_round.share_class}' or update reference",
+                    )
+                )
 
         # Validate investment to funding round conversions
         for investment in investments:
-            if hasattr(investment, 'share_class') and investment.share_class:
+            if hasattr(investment, "share_class") and investment.share_class:
                 if investment.share_class not in share_class_names:
-                    errors.append(ValidationError(
-                        entity_id=investment.name,
-                        entity_type="investment",
-                        field="share_class",
-                        message=f"Referenced share class '{investment.share_class}' not found",
-                        suggestion=f"Create share class '{investment.share_class}' or update reference"
-                    ))
+                    errors.append(
+                        ValidationError(
+                            entity_id=investment.name,
+                            entity_type="investment",
+                            field="share_class",
+                            message=f"Referenced share class '{investment.share_class}' not found",
+                            suggestion=f"Create share class '{investment.share_class}' or update reference",
+                        )
+                    )
 
         return errors
 
@@ -513,45 +581,55 @@ class ShareMathValidator:
         # Calculate ownership percentages
         total_shares_all_classes = sum(shares_by_class.values())
         if total_shares_all_classes == 0:
-            errors.append(ValidationError(
-                entity_id=None,
-                entity_type="share_math",
-                field="total_shares",
-                message="No shares found across all shareholders",
-                severity="warning",
-                suggestion="Add shareholders with positive share counts"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=None,
+                    entity_type="share_math",
+                    field="total_shares",
+                    message="No shares found across all shareholders",
+                    severity="warning",
+                    suggestion="Add shareholders with positive share counts",
+                )
+            )
             return errors
 
         # Validate that ownership sums to reasonable total (allowing for option pools)
-        calculated_ownership = Decimal('0')
+        calculated_ownership = Decimal("0")
         for shareholder in shareholders:
-            ownership_pct = Decimal(str(shareholder.total_shares)) / Decimal(str(total_shares_all_classes))
+            ownership_pct = Decimal(str(shareholder.total_shares)) / Decimal(
+                str(total_shares_all_classes)
+            )
             calculated_ownership += ownership_pct
 
         # Allow for some deviation due to option pools and rounding
-        if calculated_ownership < Decimal('0.8'):
-            errors.append(ValidationError(
-                entity_id=None,
-                entity_type="share_math",
-                field="ownership_total",
-                message=f"Total ownership {calculated_ownership:.2%} is unusually low - possible missing shareholders",
-                severity="warning",
-                suggestion="Verify all shareholders are included, including option pools"
-            ))
-        elif calculated_ownership > Decimal('1.05'):
-            errors.append(ValidationError(
-                entity_id=None,
-                entity_type="share_math",
-                field="ownership_total",
-                message=f"Total ownership {calculated_ownership:.2%} exceeds 100% - possible double counting",
-                severity="error",
-                suggestion="Check for duplicate shareholders or incorrect share counts"
-            ))
+        if calculated_ownership < Decimal("0.8"):
+            errors.append(
+                ValidationError(
+                    entity_id=None,
+                    entity_type="share_math",
+                    field="ownership_total",
+                    message=f"Total ownership {calculated_ownership:.2%} is unusually low - possible missing shareholders",
+                    severity="warning",
+                    suggestion="Verify all shareholders are included, including option pools",
+                )
+            )
+        elif calculated_ownership > Decimal("1.05"):
+            errors.append(
+                ValidationError(
+                    entity_id=None,
+                    entity_type="share_math",
+                    field="ownership_total",
+                    message=f"Total ownership {calculated_ownership:.2%} exceeds 100% - possible double counting",
+                    severity="error",
+                    suggestion="Check for duplicate shareholders or incorrect share counts",
+                )
+            )
 
         return errors
 
-    def check_share_authorization_limits(self, share_classes: List[ShareClass]) -> List[ValidationError]:
+    def check_share_authorization_limits(
+        self, share_classes: List[ShareClass]
+    ) -> List[ValidationError]:
         """Validate that issued shares don't exceed authorized shares.
 
         Args:
@@ -564,24 +642,28 @@ class ShareMathValidator:
 
         for share_class in share_classes:
             if share_class.shares_issued > share_class.shares_authorized:
-                errors.append(ValidationError(
-                    entity_id=share_class.name,
-                    entity_type="share_class",
-                    field="shares_issued",
-                    message=f"Issued shares ({share_class.shares_issued:,}) exceed authorized shares ({share_class.shares_authorized:,})",
-                    suggestion="Increase authorized shares or reduce issued shares"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=share_class.name,
+                        entity_type="share_class",
+                        field="shares_issued",
+                        message=f"Issued shares ({share_class.shares_issued:,}) exceed authorized shares ({share_class.shares_authorized:,})",
+                        suggestion="Increase authorized shares or reduce issued shares",
+                    )
+                )
 
             utilization = share_class.shares_issued / share_class.shares_authorized
             if utilization > 0.95:
-                errors.append(ValidationError(
-                    entity_id=share_class.name,
-                    entity_type="share_class",
-                    field="shares_issued",
-                    message=f"Share class utilization {utilization:.1%} is very high",
-                    severity="warning",
-                    suggestion="Consider increasing authorized shares for future growth"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=share_class.name,
+                        entity_type="share_class",
+                        field="shares_issued",
+                        message=f"Share class utilization {utilization:.1%} is very high",
+                        severity="warning",
+                        suggestion="Consider increasing authorized shares for future growth",
+                    )
+                )
 
         return errors
 
@@ -603,27 +685,31 @@ class ShareMathValidator:
         for i, round_data in enumerate(sorted_rounds):
             # Check for valuation progression (allowing for down rounds)
             if prev_valuation and round_data.pre_money_valuation < prev_valuation * 0.5:
-                errors.append(ValidationError(
-                    entity_id=round_data.name,
-                    entity_type="funding_round",
-                    field="pre_money_valuation",
-                    message=f"Pre-money valuation {round_data.pre_money_valuation:,.0f} represents significant down round",
-                    severity="warning",
-                    suggestion="Verify valuation is correct and consider anti-dilution provisions"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=round_data.name,
+                        entity_type="funding_round",
+                        field="pre_money_valuation",
+                        message=f"Pre-money valuation {round_data.pre_money_valuation:,.0f} represents significant down round",
+                        severity="warning",
+                        suggestion="Verify valuation is correct and consider anti-dilution provisions",
+                    )
+                )
 
             # Check share price progression
             if i > 0:
-                prev_round = sorted_rounds[i-1]
+                prev_round = sorted_rounds[i - 1]
                 if round_data.price_per_share < prev_round.price_per_share * 0.8:
-                    errors.append(ValidationError(
-                        entity_id=round_data.name,
-                        entity_type="funding_round",
-                        field="price_per_share",
-                        message=f"Share price {round_data.price_per_share:.2f} is significantly lower than previous round",
-                        severity="warning",
-                        suggestion="Verify pricing and consider anti-dilution impact"
-                    ))
+                    errors.append(
+                        ValidationError(
+                            entity_id=round_data.name,
+                            entity_type="funding_round",
+                            field="price_per_share",
+                            message=f"Share price {round_data.price_per_share:.2f} is significantly lower than previous round",
+                            severity="warning",
+                            suggestion="Verify pricing and consider anti-dilution impact",
+                        )
+                    )
 
             prev_valuation = round_data.post_money_valuation
 
@@ -647,7 +733,7 @@ class LiquidationPreferenceValidator:
         # Group by liquidation seniority (use default seniority if not specified)
         preference_groups = {}
         for share_class in share_classes:
-            seniority = getattr(share_class, 'liquidation_seniority', 1)  # Default to seniority 1
+            seniority = getattr(share_class, "liquidation_seniority", 1)  # Default to seniority 1
             if seniority not in preference_groups:
                 preference_groups[seniority] = []
             preference_groups[seniority].append(share_class)
@@ -655,19 +741,23 @@ class LiquidationPreferenceValidator:
         # Validate seniority ordering
         seniorities = sorted(preference_groups.keys())
         for i, seniority in enumerate(seniorities):
-            if i > 0 and seniority != seniorities[i-1] + 1:
-                errors.append(ValidationError(
-                    entity_id=None,
-                    entity_type="liquidation_preference",
-                    field="liquidation_seniority",
-                    message=f"Gap in liquidation seniority between {seniorities[i-1]} and {seniority}",
-                    severity="warning",
-                    suggestion="Consider consolidating seniority levels"
-                ))
+            if i > 0 and seniority != seniorities[i - 1] + 1:
+                errors.append(
+                    ValidationError(
+                        entity_id=None,
+                        entity_type="liquidation_preference",
+                        field="liquidation_seniority",
+                        message=f"Gap in liquidation seniority between {seniorities[i-1]} and {seniority}",
+                        severity="warning",
+                        suggestion="Consider consolidating seniority levels",
+                    )
+                )
 
         return errors
 
-    def check_participating_rights_consistency(self, preferences: List[ShareClass]) -> List[ValidationError]:
+    def check_participating_rights_consistency(
+        self, preferences: List[ShareClass]
+    ) -> List[ValidationError]:
         """Validate participating rights consistency.
 
         Args:
@@ -681,13 +771,15 @@ class LiquidationPreferenceValidator:
         for share_class in preferences:
             if share_class.participating and share_class.participation_cap:
                 if share_class.participation_cap < share_class.liquidation_preference:
-                    errors.append(ValidationError(
-                        entity_id=share_class.name,
-                        entity_type="share_class",
-                        field="participation_cap",
-                        message=f"Participation cap {share_class.participation_cap}x is less than liquidation preference {share_class.liquidation_preference}x",
-                        suggestion="Set participation cap >= liquidation preference"
-                    ))
+                    errors.append(
+                        ValidationError(
+                            entity_id=share_class.name,
+                            entity_type="share_class",
+                            field="participation_cap",
+                            message=f"Participation cap {share_class.participation_cap}x is less than liquidation preference {share_class.liquidation_preference}x",
+                            suggestion="Set participation cap >= liquidation preference",
+                        )
+                    )
 
         return errors
 
@@ -703,20 +795,22 @@ class LiquidationPreferenceValidator:
         errors = []
 
         # Find common stock class for conversion validation
-        common_classes = [sc for sc in share_classes if 'common' in sc.class_name.lower()]
+        common_classes = [sc for sc in share_classes if "common" in sc.class_name.lower()]
 
         for share_class in share_classes:
             if share_class.convertible and share_class.conversion_price:
                 # Validate conversion makes economic sense
                 if not common_classes:
-                    errors.append(ValidationError(
-                        entity_id=share_class.name,
-                        entity_type="share_class",
-                        field="convertible",
-                        message="Convertible share class found but no common stock class exists",
-                        severity="warning",
-                        suggestion="Create common stock class for conversion target"
-                    ))
+                    errors.append(
+                        ValidationError(
+                            entity_id=share_class.name,
+                            entity_type="share_class",
+                            field="convertible",
+                            message="Convertible share class found but no common stock class exists",
+                            severity="warning",
+                            suggestion="Create common stock class for conversion target",
+                        )
+                    )
 
         return errors
 
@@ -724,7 +818,9 @@ class LiquidationPreferenceValidator:
 class VotingRightsValidator:
     """Validator for voting rights consistency."""
 
-    def validate_voting_rights_total(self, shareholders: List[Shareholder]) -> List[ValidationError]:
+    def validate_voting_rights_total(
+        self, shareholders: List[Shareholder]
+    ) -> List[ValidationError]:
         """Validate voting rights distribution.
 
         Args:
@@ -740,24 +836,28 @@ class VotingRightsValidator:
 
         # Calculate total voting power
         total_voting_power = sum(
-            shareholder.total_shares * getattr(shareholder, 'voting_rights_per_share', 1.0)
+            shareholder.total_shares * getattr(shareholder, "voting_rights_per_share", 1.0)
             for shareholder in shareholders
         )
 
         if total_voting_power == 0:
-            errors.append(ValidationError(
-                entity_id=None,
-                entity_type="voting_rights",
-                field="total_voting_power",
-                message="No voting power found across all shareholders",
-                severity="warning",
-                suggestion="Verify shareholders have voting rights"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=None,
+                    entity_type="voting_rights",
+                    field="total_voting_power",
+                    message="No voting power found across all shareholders",
+                    severity="warning",
+                    suggestion="Verify shareholders have voting rights",
+                )
+            )
 
         # Check for voting control concentration
         voting_powers = []
         for shareholder in shareholders:
-            voting_power = shareholder.total_shares * getattr(shareholder, 'voting_rights_per_share', 1.0)
+            voting_power = shareholder.total_shares * getattr(
+                shareholder, "voting_rights_per_share", 1.0
+            )
             voting_percentage = voting_power / total_voting_power if total_voting_power > 0 else 0
             voting_powers.append((shareholder.name, voting_percentage))
 
@@ -766,14 +866,16 @@ class VotingRightsValidator:
 
         # Check for majority control
         if voting_powers and voting_powers[0][1] > 0.5:
-            errors.append(ValidationError(
-                entity_id=voting_powers[0][0],
-                entity_type="voting_rights",
-                field="voting_control",
-                message=f"Shareholder {voting_powers[0][0]} has majority control ({voting_powers[0][1]:.1%})",
-                severity="info",
-                suggestion="Consider if majority control is intended"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=voting_powers[0][0],
+                    entity_type="voting_rights",
+                    field="voting_control",
+                    message=f"Shareholder {voting_powers[0][0]} has majority control ({voting_powers[0][1]:.1%})",
+                    severity="info",
+                    suggestion="Consider if majority control is intended",
+                )
+            )
 
         return errors
 
@@ -789,31 +891,35 @@ class VotingRightsValidator:
         errors = []
 
         total_board_seats = sum(
-            getattr(shareholder, 'board_seats', 0) for shareholder in shareholders
+            getattr(shareholder, "board_seats", 0) for shareholder in shareholders
         )
 
         if total_board_seats == 0:
-            errors.append(ValidationError(
-                entity_id=None,
-                entity_type="board_control",
-                field="total_board_seats",
-                message="No board seats allocated across shareholders",
-                severity="info",
-                suggestion="Consider allocating board seats to key shareholders"
-            ))
+            errors.append(
+                ValidationError(
+                    entity_id=None,
+                    entity_type="board_control",
+                    field="total_board_seats",
+                    message="No board seats allocated across shareholders",
+                    severity="info",
+                    suggestion="Consider allocating board seats to key shareholders",
+                )
+            )
 
         # Check for board majority
         for shareholder in shareholders:
-            board_seats = getattr(shareholder, 'board_seats', 0)
+            board_seats = getattr(shareholder, "board_seats", 0)
             if total_board_seats > 0 and board_seats / total_board_seats > 0.5:
-                errors.append(ValidationError(
-                    entity_id=shareholder.name,
-                    entity_type="board_control",
-                    field="board_seats",
-                    message=f"Shareholder has board majority control ({board_seats}/{total_board_seats} seats)",
-                    severity="info",
-                    suggestion="Consider if board majority control is intended"
-                ))
+                errors.append(
+                    ValidationError(
+                        entity_id=shareholder.name,
+                        entity_type="board_control",
+                        field="board_seats",
+                        message=f"Shareholder has board majority control ({board_seats}/{total_board_seats} seats)",
+                        severity="info",
+                        suggestion="Consider if board majority control is intended",
+                    )
+                )
 
         return errors
 

@@ -17,7 +17,7 @@ class EntityTypeConfig(BaseModel):
     validation_rules: Optional[List[str]] = None
 
     class Config:
-        extra = 'allow'  # Allow additional fields for extensibility
+        extra = "allow"  # Allow additional fields for extensibility
 
 
 class KPIConfig(BaseModel):
@@ -94,28 +94,28 @@ class Config:
             self._raw_config = yaml.safe_load(f)
 
         # Parse into Pydantic models
-        if 'cashcow' in self._raw_config:
-            config_data = self._raw_config['cashcow']
+        if "cashcow" in self._raw_config:
+            config_data = self._raw_config["cashcow"]
 
             # Convert entity types
             entity_types = {}
-            for name, et_config in config_data.get('entity_types', {}).items():
+            for name, et_config in config_data.get("entity_types", {}).items():
                 entity_types[name] = EntityTypeConfig(**et_config)
 
             # Convert KPIs
-            kpis = [KPIConfig(**kpi) for kpi in config_data.get('kpis', [])]
+            kpis = [KPIConfig(**kpi) for kpi in config_data.get("kpis", [])]
 
             # Convert other configs
-            reporting = ReportingConfig(**config_data.get('reporting', {}))
-            scenarios = ScenarioConfig(**config_data.get('scenarios', {}))
+            reporting = ReportingConfig(**config_data.get("reporting", {}))
+            scenarios = ScenarioConfig(**config_data.get("scenarios", {}))
 
             self._config = CashCowConfig(
-                version=config_data['version'],
-                database=config_data.get('database', 'cashcow.db'),
+                version=config_data["version"],
+                database=config_data.get("database", "cashcow.db"),
                 entity_types=entity_types,
                 kpis=kpis,
                 reporting=reporting,
-                scenarios=scenarios
+                scenarios=scenarios,
             )
 
     @property
@@ -135,7 +135,7 @@ class Config:
         Returns:
             Configuration value
         """
-        parts = key.split('.')
+        parts = key.split(".")
         value = self._raw_config
 
         for part in parts:
@@ -212,9 +212,13 @@ class Config:
 
         config_path.parent.mkdir(parents=True, exist_ok=True)
 
-        with open(config_path, 'w') as f:
-            yaml.dump({'cashcow': self._raw_config.get('cashcow', {})},
-                     f, default_flow_style=False, sort_keys=False)
+        with open(config_path, "w") as f:
+            yaml.dump(
+                {"cashcow": self._raw_config.get("cashcow", {})},
+                f,
+                default_flow_style=False,
+                sort_keys=False,
+            )
 
 
 # Global configuration instance

@@ -89,23 +89,27 @@ class IFundingRoundEntity(Protocol):
 class ICapTableCalculator(Protocol):
     """Interface for cap table calculation engines."""
 
-    def calculate_ownership_percentages(self, shareholders: List[IShareholderEntity],
-                                      share_classes: List[IShareClassEntity]) -> Dict[str, float]:
+    def calculate_ownership_percentages(
+        self, shareholders: List[IShareholderEntity], share_classes: List[IShareClassEntity]
+    ) -> Dict[str, float]:
         """Calculate current ownership percentages for all shareholders."""
         ...
 
-    def calculate_voting_control(self, shareholders: List[IShareholderEntity],
-                               share_classes: List[IShareClassEntity]) -> Dict[str, float]:
+    def calculate_voting_control(
+        self, shareholders: List[IShareholderEntity], share_classes: List[IShareClassEntity]
+    ) -> Dict[str, float]:
         """Calculate voting control percentages."""
         ...
 
-    def calculate_dilution_scenario(self, current_cap_table: Dict[str, Any],
-                                   new_round: IFundingRoundEntity) -> Dict[str, Any]:
+    def calculate_dilution_scenario(
+        self, current_cap_table: Dict[str, Any], new_round: IFundingRoundEntity
+    ) -> Dict[str, Any]:
         """Calculate dilution effects of a new funding round."""
         ...
 
-    def calculate_liquidation_waterfall(self, cap_table: Dict[str, Any],
-                                      exit_value: float) -> Dict[str, Any]:
+    def calculate_liquidation_waterfall(
+        self, cap_table: Dict[str, Any], exit_value: float
+    ) -> Dict[str, Any]:
         """Calculate liquidation preference waterfall distribution."""
         ...
 
@@ -121,8 +125,9 @@ class ICapTableValidator(Protocol):
         """Validate liquidation preference structure."""
         ...
 
-    def validate_voting_rights(self, shareholders: List[IShareholderEntity],
-                             share_classes: List[IShareClassEntity]) -> List[str]:
+    def validate_voting_rights(
+        self, shareholders: List[IShareholderEntity], share_classes: List[IShareClassEntity]
+    ) -> List[str]:
         """Validate voting rights consistency."""
         ...
 

@@ -57,17 +57,18 @@ class WhatIfScenario:
             if param.current_value != param.base_value:
                 key = f"{param.entity_name}_{param.field}"
                 changes[key] = {
-                    'entity_name': param.entity_name,
-                    'entity_type': param.entity_type,
-                    'field': param.field,
-                    'base_value': param.base_value,
-                    'new_value': param.current_value,
-                    'change': self._calculate_change(param.base_value, param.current_value)
+                    "entity_name": param.entity_name,
+                    "entity_type": param.entity_type,
+                    "field": param.field,
+                    "base_value": param.base_value,
+                    "new_value": param.current_value,
+                    "change": self._calculate_change(param.base_value, param.current_value),
                 }
         return changes
 
-    def _calculate_change(self, base: Union[float, str, date],
-                         current: Union[float, str, date]) -> Union[float, str]:
+    def _calculate_change(
+        self, base: Union[float, str, date], current: Union[float, str, date]
+    ) -> Union[float, str]:
         """Calculate change between base and current value."""
         if isinstance(base, (int, float)) and isinstance(current, (int, float)):
             if base != 0:
@@ -121,9 +122,13 @@ class WhatIfAnalyzer:
 
         self.scenarios[scenario_name].add_parameter(parameter)
 
-    def run_sensitivity_analysis(self, parameter: Parameter,
-                                value_range: List[Union[float, str, date]],
-                                start_date: date, end_date: date) -> Dict[str, Any]:
+    def run_sensitivity_analysis(
+        self,
+        parameter: Parameter,
+        value_range: List[Union[float, str, date]],
+        start_date: date,
+        end_date: date,
+    ) -> Dict[str, Any]:
         """Run sensitivity analysis for a single parameter.
 
         Args:
@@ -138,22 +143,24 @@ class WhatIfAnalyzer:
         print(f"Running sensitivity analysis for {parameter.name}...")
 
         results = {
-            'parameter': parameter,
-            'value_range': value_range,
-            'scenarios': [],
-            'metrics': {
-                'final_cash_balance': [],
-                'total_revenue': [],
-                'total_expenses': [],
-                'net_cash_flow': [],
-                'runway_months': [],
-                'burn_rate': []
-            }
+            "parameter": parameter,
+            "value_range": value_range,
+            "scenarios": [],
+            "metrics": {
+                "final_cash_balance": [],
+                "total_revenue": [],
+                "total_expenses": [],
+                "net_cash_flow": [],
+                "runway_months": [],
+                "burn_rate": [],
+            },
         }
 
         for value in value_range:
             # Create temporary scenario
-            temp_scenario = WhatIfScenario(f"temp_{value}", f"Sensitivity test with {parameter.name}={value}")
+            temp_scenario = WhatIfScenario(
+                f"temp_{value}", f"Sensitivity test with {parameter.name}={value}"
+            )
             temp_param = deepcopy(parameter)
             temp_param.current_value = value
             temp_scenario.add_parameter(temp_param)
@@ -162,40 +169,46 @@ class WhatIfAnalyzer:
             try:
                 scenario_result = self.calculate_scenario(temp_scenario, start_date, end_date)
 
-                results['scenarios'].append({
-                    'value': value,
-                    'cash_flow': scenario_result['cash_flow'],
-                    'kpis': scenario_result['kpis']
-                })
+                results["scenarios"].append(
+                    {
+                        "value": value,
+                        "cash_flow": scenario_result["cash_flow"],
+                        "kpis": scenario_result["kpis"],
+                    }
+                )
 
                 # Extract key metrics
-                df = scenario_result['cash_flow']
-                kpis = scenario_result['kpis']
+                df = scenario_result["cash_flow"]
+                kpis = scenario_result["kpis"]
 
-                results['metrics']['final_cash_balance'].append(df['cash_balance'].iloc[-1])
-                results['metrics']['total_revenue'].append(df['total_revenue'].sum())
-                results['metrics']['total_expenses'].append(df['total_expenses'].sum())
-                results['metrics']['net_cash_flow'].append(df['net_cash_flow'].sum())
-                results['metrics']['runway_months'].append(kpis.get('runway_months', 0))
-                results['metrics']['burn_rate'].append(kpis.get('burn_rate', 0))
+                results["metrics"]["final_cash_balance"].append(df["cash_balance"].iloc[-1])
+                results["metrics"]["total_revenue"].append(df["total_revenue"].sum())
+                results["metrics"]["total_expenses"].append(df["total_expenses"].sum())
+                results["metrics"]["net_cash_flow"].append(df["net_cash_flow"].sum())
+                results["metrics"]["runway_months"].append(kpis.get("runway_months", 0))
+                results["metrics"]["burn_rate"].append(kpis.get("burn_rate", 0))
 
             except Exception as e:
                 print(f"Error calculating scenario for {parameter.name}={value}: {e}")
                 # Add NaN values to maintain alignment
-                for metric_list in results['metrics'].values():
+                for metric_list in results["metrics"].values():
                     metric_list.append(np.nan)
 
         # Calculate sensitivity metrics
-        results['sensitivity_metrics'] = self._calculate_sensitivity_metrics(
-            results['metrics'], value_range
+        results["sensitivity_metrics"] = self._calculate_sensitivity_metrics(
+            results["metrics"], value_range
         )
 
         return results
 
-    def run_multi_parameter_analysis(self, scenario: WhatIfScenario,
-                                   parameter_ranges: Dict[str, List[Union[float, str, date]]],
-                                   start_date: date, end_date: date,
-                                   max_combinations: int = 100) -> Dict[str, Any]:
+    def run_multi_parameter_analysis(
+        self,
+        scenario: WhatIfScenario,
+        parameter_ranges: Dict[str, List[Union[float, str, date]]],
+        start_date: date,
+        end_date: date,
+        max_combinations: int = 100,
+    ) -> Dict[str, Any]:
         """Run analysis with multiple parameter combinations.
 
         Args:
@@ -211,16 +224,14 @@ class WhatIfAnalyzer:
         print(f"Running multi-parameter analysis with {len(parameter_ranges)} parameters...")
 
         # Generate parameter combinations
-        combinations = self._generate_parameter_combinations(
-            parameter_ranges, max_combinations
-        )
+        combinations = self._generate_parameter_combinations(parameter_ranges, max_combinations)
 
         results = {
-            'scenario': scenario,
-            'parameter_ranges': parameter_ranges,
-            'combinations': [],
-            'num_combinations': len(combinations),
-            'summary_stats': {}
+            "scenario": scenario,
+            "parameter_ranges": parameter_ranges,
+            "combinations": [],
+            "num_combinations": len(combinations),
+            "summary_stats": {},
         }
 
         for i, combination in enumerate(combinations):
@@ -236,22 +247,22 @@ class WhatIfAnalyzer:
                 scenario_result = self.calculate_scenario(test_scenario, start_date, end_date)
 
                 # Store result
-                df = scenario_result['cash_flow']
-                kpis = scenario_result['kpis']
+                df = scenario_result["cash_flow"]
+                kpis = scenario_result["kpis"]
 
                 combination_result = {
-                    'combination_id': i,
-                    'parameters': combination,
-                    'final_cash_balance': df['cash_balance'].iloc[-1],
-                    'total_revenue': df['total_revenue'].sum(),
-                    'total_expenses': df['total_expenses'].sum(),
-                    'net_cash_flow': df['net_cash_flow'].sum(),
-                    'runway_months': kpis.get('runway_months', 0),
-                    'burn_rate': kpis.get('burn_rate', 0),
-                    'kpis': kpis
+                    "combination_id": i,
+                    "parameters": combination,
+                    "final_cash_balance": df["cash_balance"].iloc[-1],
+                    "total_revenue": df["total_revenue"].sum(),
+                    "total_expenses": df["total_expenses"].sum(),
+                    "net_cash_flow": df["net_cash_flow"].sum(),
+                    "runway_months": kpis.get("runway_months", 0),
+                    "burn_rate": kpis.get("burn_rate", 0),
+                    "kpis": kpis,
                 }
 
-                results['combinations'].append(combination_result)
+                results["combinations"].append(combination_result)
 
                 if (i + 1) % 10 == 0:
                     print(f"Completed {i + 1}/{len(combinations)} combinations")
@@ -261,12 +272,13 @@ class WhatIfAnalyzer:
                 continue
 
         # Calculate summary statistics
-        results['summary_stats'] = self._calculate_multi_param_stats(results['combinations'])
+        results["summary_stats"] = self._calculate_multi_param_stats(results["combinations"])
 
         return results
 
-    def calculate_scenario(self, scenario: WhatIfScenario,
-                         start_date: date, end_date: date) -> Dict[str, Any]:
+    def calculate_scenario(
+        self, scenario: WhatIfScenario, start_date: date, end_date: date
+    ) -> Dict[str, Any]:
         """Calculate cash flow for a what-if scenario.
 
         Args:
@@ -292,16 +304,22 @@ class WhatIfAnalyzer:
         kpis = kpi_calc.calculate_all_kpis(df)
 
         return {
-            'scenario': scenario,
-            'cash_flow': df,
-            'kpis': kpis,
-            'parameter_changes': scenario.get_parameter_changes()
+            "scenario": scenario,
+            "cash_flow": df,
+            "kpis": kpis,
+            "parameter_changes": scenario.get_parameter_changes(),
         }
 
-    def find_breakeven_value(self, parameter: Parameter, target_metric: str,
-                           target_value: float, start_date: date, end_date: date,
-                           search_range: Tuple[float, float] = None,
-                           tolerance: float = 0.01) -> Dict[str, Any]:
+    def find_breakeven_value(
+        self,
+        parameter: Parameter,
+        target_metric: str,
+        target_value: float,
+        start_date: date,
+        end_date: date,
+        search_range: Tuple[float, float] = None,
+        tolerance: float = 0.01,
+    ) -> Dict[str, Any]:
         """Find parameter value that achieves target metric value.
 
         Args:
@@ -316,7 +334,9 @@ class WhatIfAnalyzer:
         Returns:
             Breakeven analysis results
         """
-        print(f"Finding breakeven value for {parameter.name} to achieve {target_metric}={target_value}")
+        print(
+            f"Finding breakeven value for {parameter.name} to achieve {target_metric}={target_value}"
+        )
 
         if search_range is None:
             # Default search range around base value
@@ -344,21 +364,23 @@ class WhatIfAnalyzer:
             try:
                 result = self.calculate_scenario(temp_scenario, start_date, end_date)
 
-                if target_metric == 'final_cash_balance':
-                    metric_value = result['cash_flow']['cash_balance'].iloc[-1]
-                elif target_metric == 'total_revenue':
-                    metric_value = result['cash_flow']['total_revenue'].sum()
-                elif target_metric == 'runway_months':
-                    metric_value = result['kpis'].get('runway_months', 0)
+                if target_metric == "final_cash_balance":
+                    metric_value = result["cash_flow"]["cash_balance"].iloc[-1]
+                elif target_metric == "total_revenue":
+                    metric_value = result["cash_flow"]["total_revenue"].sum()
+                elif target_metric == "runway_months":
+                    metric_value = result["kpis"].get("runway_months", 0)
                 else:
-                    metric_value = result['kpis'].get(target_metric, 0)
+                    metric_value = result["kpis"].get(target_metric, 0)
 
-                search_history.append({
-                    'parameter_value': mid,
-                    'metric_value': metric_value,
-                    'target_value': target_value,
-                    'difference': abs(metric_value - target_value)
-                })
+                search_history.append(
+                    {
+                        "parameter_value": mid,
+                        "metric_value": metric_value,
+                        "target_value": target_value,
+                        "difference": abs(metric_value - target_value),
+                    }
+                )
 
                 if abs(metric_value - target_value) <= tolerance:
                     best_value = mid
@@ -376,18 +398,19 @@ class WhatIfAnalyzer:
                 break
 
         return {
-            'parameter': parameter,
-            'target_metric': target_metric,
-            'target_value': target_value,
-            'breakeven_value': best_value,
-            'achieved_metric': best_metric,
-            'iterations': iterations,
-            'search_history': search_history,
-            'converged': best_value is not None
+            "parameter": parameter,
+            "target_metric": target_metric,
+            "target_value": target_value,
+            "breakeven_value": best_value,
+            "achieved_metric": best_metric,
+            "iterations": iterations,
+            "search_history": search_history,
+            "converged": best_value is not None,
         }
 
-    def compare_scenarios(self, scenario_names: List[str],
-                         start_date: date, end_date: date) -> Dict[str, Any]:
+    def compare_scenarios(
+        self, scenario_names: List[str], start_date: date, end_date: date
+    ) -> Dict[str, Any]:
         """Compare multiple what-if scenarios.
 
         Args:
@@ -401,10 +424,10 @@ class WhatIfAnalyzer:
         print(f"Comparing {len(scenario_names)} what-if scenarios...")
 
         results = {
-            'scenarios': {},
-            'comparison_table': [],
-            'best_scenarios': {},
-            'worst_scenarios': {}
+            "scenarios": {},
+            "comparison_table": [],
+            "best_scenarios": {},
+            "worst_scenarios": {},
         }
 
         # Calculate each scenario
@@ -414,41 +437,47 @@ class WhatIfAnalyzer:
                 continue
 
             try:
-                scenario_result = self.calculate_scenario(self.scenarios[name], start_date, end_date)
-                results['scenarios'][name] = scenario_result
+                scenario_result = self.calculate_scenario(
+                    self.scenarios[name], start_date, end_date
+                )
+                results["scenarios"][name] = scenario_result
 
                 # Extract key metrics for comparison
-                df = scenario_result['cash_flow']
-                kpis = scenario_result['kpis']
+                df = scenario_result["cash_flow"]
+                kpis = scenario_result["kpis"]
 
                 comparison_row = {
-                    'scenario_name': name,
-                    'final_cash_balance': df['cash_balance'].iloc[-1],
-                    'total_revenue': df['total_revenue'].sum(),
-                    'total_expenses': df['total_expenses'].sum(),
-                    'net_cash_flow': df['net_cash_flow'].sum(),
-                    'runway_months': kpis.get('runway_months', 0),
-                    'burn_rate': kpis.get('burn_rate', 0),
-                    'parameter_changes': len(scenario_result['parameter_changes'])
+                    "scenario_name": name,
+                    "final_cash_balance": df["cash_balance"].iloc[-1],
+                    "total_revenue": df["total_revenue"].sum(),
+                    "total_expenses": df["total_expenses"].sum(),
+                    "net_cash_flow": df["net_cash_flow"].sum(),
+                    "runway_months": kpis.get("runway_months", 0),
+                    "burn_rate": kpis.get("burn_rate", 0),
+                    "parameter_changes": len(scenario_result["parameter_changes"]),
                 }
 
-                results['comparison_table'].append(comparison_row)
+                results["comparison_table"].append(comparison_row)
 
             except Exception as e:
                 print(f"Error calculating scenario '{name}': {e}")
 
         # Find best and worst scenarios
-        if results['comparison_table']:
-            comparison_df = pd.DataFrame(results['comparison_table'])
+        if results["comparison_table"]:
+            comparison_df = pd.DataFrame(results["comparison_table"])
 
-            metrics = ['final_cash_balance', 'total_revenue', 'net_cash_flow', 'runway_months']
+            metrics = ["final_cash_balance", "total_revenue", "net_cash_flow", "runway_months"]
             for metric in metrics:
                 if metric in comparison_df.columns:
                     best_idx = comparison_df[metric].idxmax()
                     worst_idx = comparison_df[metric].idxmin()
 
-                    results['best_scenarios'][metric] = comparison_df.iloc[best_idx]['scenario_name']
-                    results['worst_scenarios'][metric] = comparison_df.iloc[worst_idx]['scenario_name']
+                    results["best_scenarios"][metric] = comparison_df.iloc[best_idx][
+                        "scenario_name"
+                    ]
+                    results["worst_scenarios"][metric] = comparison_df.iloc[worst_idx][
+                        "scenario_name"
+                    ]
 
         return results
 
@@ -462,15 +491,15 @@ class WhatIfAnalyzer:
 
             # Apply relevant parameters
             for param in scenario.parameters:
-                if (param.entity_name == entity.name or
-                    param.entity_name == "*" or
-                    param.entity_name in entity.name):
+                if (
+                    param.entity_name == entity.name
+                    or param.entity_name == "*"
+                    or param.entity_name in entity.name
+                ):
 
                     if param.entity_type == entity.type:
                         # Apply parameter change
-                        modified_entity = self._apply_parameter_to_entity(
-                            modified_entity, param
-                        )
+                        modified_entity = self._apply_parameter_to_entity(modified_entity, param)
 
             modified_entities.append(modified_entity)
 
@@ -482,8 +511,8 @@ class WhatIfAnalyzer:
         entity_dict = entity.model_dump()
 
         # Handle nested fields
-        if '.' in param.field:
-            keys = param.field.split('.')
+        if "." in param.field:
+            keys = param.field.split(".")
             current = entity_dict
             for key in keys[:-1]:
                 if key not in current:
@@ -495,6 +524,7 @@ class WhatIfAnalyzer:
 
         # Recreate entity
         from ..models import create_entity
+
         return create_entity(entity_dict)
 
     def _create_temp_store(self, entities: List[BaseEntity]) -> EntityStore:
@@ -507,8 +537,9 @@ class WhatIfAnalyzer:
 
         return temp_store
 
-    def _generate_parameter_combinations(self, parameter_ranges: Dict[str, List],
-                                       max_combinations: int) -> List[Dict[str, Any]]:
+    def _generate_parameter_combinations(
+        self, parameter_ranges: Dict[str, List], max_combinations: int
+    ) -> List[Dict[str, Any]]:
         """Generate parameter combinations for testing."""
 
         import itertools
@@ -535,8 +566,9 @@ class WhatIfAnalyzer:
 
         return combinations
 
-    def _calculate_sensitivity_metrics(self, metrics: Dict[str, List],
-                                     value_range: List) -> Dict[str, Any]:
+    def _calculate_sensitivity_metrics(
+        self, metrics: Dict[str, List], value_range: List
+    ) -> Dict[str, Any]:
         """Calculate sensitivity analysis metrics."""
 
         sensitivity = {}
@@ -551,18 +583,28 @@ class WhatIfAnalyzer:
                     correlation = np.corrcoef(param_values, metric_vals)[0, 1]
 
                     # Calculate elasticity (percentage change in metric / percentage change in parameter)
-                    param_pct_change = (max(param_values) - min(param_values)) / min(param_values) if min(param_values) > 0 else 0
-                    metric_pct_change = (max(metric_vals) - min(metric_vals)) / abs(min(metric_vals)) if min(metric_vals) != 0 else 0
+                    param_pct_change = (
+                        (max(param_values) - min(param_values)) / min(param_values)
+                        if min(param_values) > 0
+                        else 0
+                    )
+                    metric_pct_change = (
+                        (max(metric_vals) - min(metric_vals)) / abs(min(metric_vals))
+                        if min(metric_vals) != 0
+                        else 0
+                    )
 
-                    elasticity = metric_pct_change / param_pct_change if param_pct_change != 0 else 0
+                    elasticity = (
+                        metric_pct_change / param_pct_change if param_pct_change != 0 else 0
+                    )
 
                     sensitivity[metric_name] = {
-                        'correlation': correlation,
-                        'elasticity': elasticity,
-                        'min_value': min(metric_vals),
-                        'max_value': max(metric_vals),
-                        'range': max(metric_vals) - min(metric_vals),
-                        'volatility': np.std(metric_vals)
+                        "correlation": correlation,
+                        "elasticity": elasticity,
+                        "min_value": min(metric_vals),
+                        "max_value": max(metric_vals),
+                        "range": max(metric_vals) - min(metric_vals),
+                        "volatility": np.std(metric_vals),
                     }
 
         return sensitivity
@@ -575,34 +617,47 @@ class WhatIfAnalyzer:
 
         # Extract metrics
         metrics = {}
-        for key in ['final_cash_balance', 'total_revenue', 'total_expenses',
-                   'net_cash_flow', 'runway_months', 'burn_rate']:
-            values = [combo[key] for combo in combinations if key in combo and not np.isnan(combo[key])]
+        for key in [
+            "final_cash_balance",
+            "total_revenue",
+            "total_expenses",
+            "net_cash_flow",
+            "runway_months",
+            "burn_rate",
+        ]:
+            values = [
+                combo[key] for combo in combinations if key in combo and not np.isnan(combo[key])
+            ]
             if values:
                 metrics[key] = {
-                    'mean': np.mean(values),
-                    'std': np.std(values),
-                    'min': np.min(values),
-                    'max': np.max(values),
-                    'median': np.median(values),
-                    'q25': np.percentile(values, 25),
-                    'q75': np.percentile(values, 75)
+                    "mean": np.mean(values),
+                    "std": np.std(values),
+                    "min": np.min(values),
+                    "max": np.max(values),
+                    "median": np.median(values),
+                    "q25": np.percentile(values, 25),
+                    "q75": np.percentile(values, 75),
                 }
 
         # Find best and worst combinations
         if combinations:
-            best_combo = max(combinations, key=lambda x: x.get('final_cash_balance', -float('inf')))
-            worst_combo = min(combinations, key=lambda x: x.get('final_cash_balance', float('inf')))
+            best_combo = max(combinations, key=lambda x: x.get("final_cash_balance", -float("inf")))
+            worst_combo = min(combinations, key=lambda x: x.get("final_cash_balance", float("inf")))
 
             return {
-                'metrics': metrics,
-                'best_combination': best_combo,
-                'worst_combination': worst_combo,
-                'num_positive_outcomes': sum(1 for combo in combinations if combo.get('final_cash_balance', 0) > 0),
-                'success_rate': sum(1 for combo in combinations if combo.get('final_cash_balance', 0) > 0) / len(combinations)
+                "metrics": metrics,
+                "best_combination": best_combo,
+                "worst_combination": worst_combo,
+                "num_positive_outcomes": sum(
+                    1 for combo in combinations if combo.get("final_cash_balance", 0) > 0
+                ),
+                "success_rate": sum(
+                    1 for combo in combinations if combo.get("final_cash_balance", 0) > 0
+                )
+                / len(combinations),
             }
 
-        return {'metrics': metrics}
+        return {"metrics": metrics}
 
 
 def create_standard_parameters(entities: List[BaseEntity]) -> List[Parameter]:
@@ -611,49 +666,57 @@ def create_standard_parameters(entities: List[BaseEntity]) -> List[Parameter]:
     parameters = []
 
     for entity in entities:
-        if entity.type == 'employee':
+        if entity.type == "employee":
             # Salary parameter
-            current_salary = getattr(entity, 'salary', 75000)
-            parameters.append(Parameter(
-                name=f"{entity.name}_salary",
-                entity_name=entity.name,
-                entity_type='employee',
-                field='salary',
-                base_value=current_salary
-            ))
+            current_salary = getattr(entity, "salary", 75000)
+            parameters.append(
+                Parameter(
+                    name=f"{entity.name}_salary",
+                    entity_name=entity.name,
+                    entity_type="employee",
+                    field="salary",
+                    base_value=current_salary,
+                )
+            )
 
-        elif entity.type == 'grant':
+        elif entity.type == "grant":
             # Grant amount parameter
-            current_amount = getattr(entity, 'amount', 100000)
-            parameters.append(Parameter(
-                name=f"{entity.name}_amount",
-                entity_name=entity.name,
-                entity_type='grant',
-                field='amount',
-                base_value=current_amount
-            ))
+            current_amount = getattr(entity, "amount", 100000)
+            parameters.append(
+                Parameter(
+                    name=f"{entity.name}_amount",
+                    entity_name=entity.name,
+                    entity_type="grant",
+                    field="amount",
+                    base_value=current_amount,
+                )
+            )
 
-        elif entity.type == 'sale':
+        elif entity.type == "sale":
             # Sale amount parameter
-            current_amount = getattr(entity, 'amount', 50000)
-            parameters.append(Parameter(
-                name=f"{entity.name}_amount",
-                entity_name=entity.name,
-                entity_type='sale',
-                field='amount',
-                base_value=current_amount
-            ))
+            current_amount = getattr(entity, "amount", 50000)
+            parameters.append(
+                Parameter(
+                    name=f"{entity.name}_amount",
+                    entity_name=entity.name,
+                    entity_type="sale",
+                    field="amount",
+                    base_value=current_amount,
+                )
+            )
 
-        elif entity.type == 'facility':
+        elif entity.type == "facility":
             # Facility cost parameter
-            current_cost = getattr(entity, 'monthly_cost', 10000)
-            parameters.append(Parameter(
-                name=f"{entity.name}_monthly_cost",
-                entity_name=entity.name,
-                entity_type='facility',
-                field='monthly_cost',
-                base_value=current_cost
-            ))
+            current_cost = getattr(entity, "monthly_cost", 10000)
+            parameters.append(
+                Parameter(
+                    name=f"{entity.name}_monthly_cost",
+                    entity_name=entity.name,
+                    entity_type="facility",
+                    field="monthly_cost",
+                    base_value=current_cost,
+                )
+            )
 
     return parameters
 

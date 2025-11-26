@@ -36,7 +36,7 @@ class TestCalculatorHelperFunctions:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=4000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -44,7 +44,7 @@ class TestCalculatorHelperFunctions:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=2000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -52,8 +52,8 @@ class TestCalculatorHelperFunctions:
                 start_date=date.today(),
                 shareholder_type="investor",
                 total_shares=1000000,
-                share_class="series_a"
-            )
+                share_class="series_a",
+            ),
         ]
 
         shares_by_class = calculate_total_shares_by_class(shareholders)
@@ -70,7 +70,7 @@ class TestCalculatorHelperFunctions:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=4000000,
-                share_class="common"
+                share_class="common",
             )
         ]
 
@@ -83,7 +83,7 @@ class TestCalculatorHelperFunctions:
                 shares_authorized=10000000,
                 shares_issued=8000000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -117,7 +117,7 @@ class TestOwnershipCalculations:
                 start_date=date.today() - timedelta(days=365),
                 shareholder_type="founder",
                 total_shares=4000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -125,7 +125,7 @@ class TestOwnershipCalculations:
                 start_date=date.today() - timedelta(days=365),
                 shareholder_type="founder",
                 total_shares=4000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -133,8 +133,8 @@ class TestOwnershipCalculations:
                 start_date=date.today() - timedelta(days=365),
                 shareholder_type="other",  # Use "other" for option pool
                 total_shares=2000000,
-                share_class="common"
-            )
+                share_class="common",
+            ),
         ]
 
         self.share_classes = [
@@ -147,7 +147,7 @@ class TestOwnershipCalculations:
                 shares_issued=10000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=1,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
@@ -201,7 +201,7 @@ class TestOwnershipCalculations:
             shares_issued=2000000,
             liquidation_preference=1.0,
             liquidation_seniority=2,
-            voting_rights_per_share=5.0  # 5x voting rights
+            voting_rights_per_share=5.0,  # 5x voting rights
         )
 
         preferred_shareholder = Shareholder(
@@ -210,7 +210,7 @@ class TestOwnershipCalculations:
             start_date=date.today(),
             shareholder_type="investor",
             total_shares=2000000,
-            share_class="series_a"
+            share_class="series_a",
         )
 
         all_shareholders = self.shareholders + [preferred_shareholder]
@@ -226,7 +226,9 @@ class TestOwnershipCalculations:
         assert abs(alice_voting_pct - expected) < 0.0001
 
         # Calculate voting percentage for preferred investor
-        preferred_voting_pct = calculate_voting_percentage(preferred_shareholder, share_class_map, all_shareholders)
+        preferred_voting_pct = calculate_voting_percentage(
+            preferred_shareholder, share_class_map, all_shareholders
+        )
 
         # Preferred has 2M @ 5x = 10M voting power = 50%
         expected = 10000000 / 20000000
@@ -246,7 +248,7 @@ class TestCalculatorRegistrations:
                 shareholder_type="founder",
                 total_shares=6000000,
                 share_class="common",
-                board_seats=2
+                board_seats=2,
             ),
             Shareholder(
                 type="shareholder",
@@ -255,8 +257,8 @@ class TestCalculatorRegistrations:
                 shareholder_type="founder",
                 total_shares=4000000,
                 share_class="common",
-                board_seats=1
-            )
+                board_seats=1,
+            ),
         ]
 
         self.share_classes = [
@@ -268,14 +270,14 @@ class TestCalculatorRegistrations:
                 shares_authorized=12000000,
                 shares_issued=10000000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
         self.context = {
-            'all_entities': self.shareholders + self.share_classes,
-            'as_of_date': date.today(),
-            'scenario': 'baseline'
+            "all_entities": self.shareholders + self.share_classes,
+            "as_of_date": date.today(),
+            "scenario": "baseline",
         }
 
     def test_ownership_percentage_calculator(self):
@@ -336,26 +338,23 @@ class TestCalculatorRegistrations:
             price_per_share=1.0,
             pre_money_valuation=10000000.0,
             post_money_valuation=12000000.0,
-            share_class="series_a"
+            share_class="series_a",
         )
 
-        context = {
-            'all_entities': self.shareholders,
-            'as_of_date': date.today()
-        }
+        context = {"all_entities": self.shareholders, "as_of_date": date.today()}
 
         dilution_result = calculate_dilution_impact(funding_round, context)
 
         assert isinstance(dilution_result, dict)
-        assert 'dilution_percentage' in dilution_result
-        assert 'new_investor_ownership' in dilution_result
-        assert 'pre_round_shares' in dilution_result
-        assert 'post_round_shares' in dilution_result
+        assert "dilution_percentage" in dilution_result
+        assert "new_investor_ownership" in dilution_result
+        assert "pre_round_shares" in dilution_result
+        assert "post_round_shares" in dilution_result
 
         # Pre-round: 10M shares, new round: 2M shares, post-round: 12M shares
         # Dilution = 2M / 12M = 16.67%
         expected_dilution = 2000000 / 12000000
-        assert abs(dilution_result['dilution_percentage'] - expected_dilution) < 0.0001
+        assert abs(dilution_result["dilution_percentage"] - expected_dilution) < 0.0001
 
 
 class TestCapTableSummary:
@@ -371,7 +370,7 @@ class TestCapTableSummary:
                 shareholder_type="founder",
                 total_shares=4000000,
                 share_class="common",
-                board_seats=2
+                board_seats=2,
             ),
             Shareholder(
                 type="shareholder",
@@ -380,7 +379,7 @@ class TestCapTableSummary:
                 shareholder_type="founder",
                 total_shares=4000000,
                 share_class="common",
-                board_seats=1
+                board_seats=1,
             ),
             Shareholder(
                 type="shareholder",
@@ -389,7 +388,7 @@ class TestCapTableSummary:
                 shareholder_type="other",
                 total_shares=2000000,
                 share_class="common",
-                board_seats=0
+                board_seats=0,
             ),
             Shareholder(
                 type="shareholder",
@@ -398,8 +397,8 @@ class TestCapTableSummary:
                 shareholder_type="investor",
                 total_shares=2000000,
                 share_class="series_a",
-                board_seats=1
-            )
+                board_seats=1,
+            ),
         ]
 
         self.share_classes = [
@@ -412,7 +411,7 @@ class TestCapTableSummary:
                 shares_issued=10000000,
                 liquidation_preference=1.0,
                 liquidation_seniority=1,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             ),
             ShareClass(
                 type="share_class",
@@ -426,8 +425,8 @@ class TestCapTableSummary:
                 participating=True,
                 voting_rights_per_share=1.0,
                 convertible=True,
-                anti_dilution_provision="weighted_average_broad"
-            )
+                anti_dilution_provision="weighted_average_broad",
+            ),
         ]
 
         self.funding_rounds = [
@@ -441,16 +440,16 @@ class TestCapTableSummary:
                 price_per_share=1.0,
                 pre_money_valuation=10000000.0,
                 post_money_valuation=12000000.0,
-                share_class="series_a"
+                share_class="series_a",
             )
         ]
 
         self.all_entities = self.shareholders + self.share_classes + self.funding_rounds
 
         self.context = {
-            'all_entities': self.all_entities,
-            'as_of_date': date.today(),
-            'scenario': 'baseline'
+            "all_entities": self.all_entities,
+            "as_of_date": date.today(),
+            "scenario": "baseline",
         }
 
     def test_generate_cap_table_summary(self):
@@ -498,7 +497,7 @@ class TestKPICalculators:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=4000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -506,7 +505,7 @@ class TestKPICalculators:
                 start_date=date.today(),
                 shareholder_type="founder",
                 total_shares=3000000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -514,7 +513,7 @@ class TestKPICalculators:
                 start_date=date.today(),
                 shareholder_type="employee",
                 total_shares=100000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -522,7 +521,7 @@ class TestKPICalculators:
                 start_date=date.today(),
                 shareholder_type="other",
                 total_shares=1900000,
-                share_class="common"
+                share_class="common",
             ),
             Shareholder(
                 type="shareholder",
@@ -530,8 +529,8 @@ class TestKPICalculators:
                 start_date=date.today(),
                 shareholder_type="investor",
                 total_shares=2000000,
-                share_class="series_a"
-            )
+                share_class="series_a",
+            ),
         ]
 
         self.share_classes = [
@@ -543,7 +542,7 @@ class TestKPICalculators:
                 shares_authorized=12000000,
                 shares_issued=9000000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             ),
             ShareClass(
                 type="share_class",
@@ -553,8 +552,8 @@ class TestKPICalculators:
                 shares_authorized=3000000,
                 shares_issued=2000000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
-            )
+                voting_rights_per_share=1.0,
+            ),
         ]
 
     def test_founder_ownership_percentage(self):
@@ -602,24 +601,24 @@ class TestEdgeCases:
 
     def test_empty_cap_table(self):
         """Test calculations with empty cap table."""
-        context = {'all_entities': []}
+        context = {"all_entities": []}
 
         # Should handle empty entities gracefully
         summary = generate_cap_table_summary([], context)
 
         assert summary.total_shares_outstanding == 0
-        assert summary.total_shares_fully_diluted == 0
-        assert len(summary.ownership_breakdown) == 0
+        assert summary.fully_diluted_shares == 0
+        assert len(summary.ownership_by_shareholder) == 0
 
-    def test_zero_shares_shareholder(self):
-        """Test with shareholder having zero shares."""
+    def test_minimal_shares_shareholder(self):
+        """Test with shareholder having minimal shares (edge case)."""
         shareholder = Shareholder(
             type="shareholder",
-            name="Zero Shares",
+            name="Minimal Shares",
             start_date=date.today(),
             shareholder_type="founder",
-            total_shares=0,
-            share_class="common"
+            total_shares=1,  # Minimal valid amount
+            share_class="common",
         )
 
         share_class = ShareClass(
@@ -628,15 +627,16 @@ class TestEdgeCases:
             start_date=date.today(),
             class_name="common",
             shares_authorized=10000000,
-            shares_issued=0,
+            shares_outstanding=1000000,
             liquidation_preference=1.0,
-            voting_rights_per_share=1.0
+            voting_rights_per_share=1.0,
         )
 
-        context = {'all_entities': [shareholder, share_class]}
+        context = {"all_entities": [shareholder, share_class]}
 
         ownership_pct = calculate_ownership_percentage(shareholder, context)
-        assert ownership_pct == 0.0
+        # 1 share out of 1,000,000 = 0.0001%
+        assert ownership_pct < 0.001
 
     def test_invalid_share_class_reference(self):
         """Test with shareholder referencing non-existent share class."""
@@ -646,10 +646,10 @@ class TestEdgeCases:
             start_date=date.today(),
             shareholder_type="founder",
             total_shares=1000000,
-            share_class="nonexistent_class"
+            share_class="nonexistent_class",
         )
 
-        context = {'all_entities': [shareholder]}
+        context = {"all_entities": [shareholder]}
 
         # Should handle gracefully and return 0
         voting_pct = calculate_voting_control(shareholder, context)
@@ -671,29 +671,31 @@ class TestPerformance:
                     start_date=date.today(),
                     shareholder_type="employee",
                     total_shares=1000,
-                    share_class="common"
+                    share_class="common",
                 )
             )
 
         # Add founders
-        shareholders.extend([
-            Shareholder(
-                type="shareholder",
-                name="Founder Alice",
-                start_date=date.today(),
-                shareholder_type="founder",
-                total_shares=4000000,
-                share_class="common"
-            ),
-            Shareholder(
-                type="shareholder",
-                name="Founder Bob",
-                start_date=date.today(),
-                shareholder_type="founder",
-                total_shares=4000000,
-                share_class="common"
-            )
-        ])
+        shareholders.extend(
+            [
+                Shareholder(
+                    type="shareholder",
+                    name="Founder Alice",
+                    start_date=date.today(),
+                    shareholder_type="founder",
+                    total_shares=4000000,
+                    share_class="common",
+                ),
+                Shareholder(
+                    type="shareholder",
+                    name="Founder Bob",
+                    start_date=date.today(),
+                    shareholder_type="founder",
+                    total_shares=4000000,
+                    share_class="common",
+                ),
+            ]
+        )
 
         share_classes = [
             ShareClass(
@@ -704,15 +706,16 @@ class TestPerformance:
                 shares_authorized=10000000,
                 shares_issued=9000000,
                 liquidation_preference=1.0,
-                voting_rights_per_share=1.0
+                voting_rights_per_share=1.0,
             )
         ]
 
         all_entities = shareholders + share_classes
-        context = {'all_entities': all_entities}
+        context = {"all_entities": all_entities}
 
         # Test that large cap table calculation completes in reasonable time
         import time
+
         start_time = time.time()
 
         summary = generate_cap_table_summary(all_entities, context)
@@ -725,7 +728,7 @@ class TestPerformance:
 
         # Verify results are correct
         assert summary.total_shares_outstanding == 9000000
-        assert len(summary.ownership_breakdown) == 1002  # 1000 employees + 2 founders
+        assert len(summary.ownership_by_shareholder) == 1002  # 1000 employees + 2 founders
 
 
 if __name__ == "__main__":

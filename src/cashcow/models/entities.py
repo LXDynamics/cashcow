@@ -26,7 +26,7 @@ class Employee(BaseEntity):
     equity_start_date: Optional[date] = None
 
     # Pay frequency and structure
-    pay_frequency: str = 'monthly'
+    pay_frequency: str = "monthly"
     hours_per_week: Optional[float] = None
     bonus_percentage: Optional[float] = None
     allowances: Optional[Dict[str, float]] = None
@@ -41,37 +41,37 @@ class Employee(BaseEntity):
     bonus_milestones_max: Optional[float] = None
     equity_vest_years: Optional[int] = None
 
-    @field_validator('salary')
+    @field_validator("salary")
     @classmethod
     def validate_salary(cls, v: float) -> float:
         """Ensure salary is positive."""
         if v <= 0:
-            raise ValueError('salary must be positive')
+            raise ValueError("salary must be positive")
         return v
 
-    @field_validator('pay_frequency')
+    @field_validator("pay_frequency")
     @classmethod
     def validate_pay_frequency(cls, v: str) -> str:
         """Ensure pay frequency is valid."""
-        valid_frequencies = ['monthly', 'biweekly', 'weekly', 'annual']
+        valid_frequencies = ["monthly", "biweekly", "weekly", "annual"]
         if v not in valid_frequencies:
             raise ValueError(f"Invalid pay frequency: {v}")
         return v
 
-    @field_validator('overhead_multiplier')
+    @field_validator("overhead_multiplier")
     @classmethod
     def validate_overhead_multiplier(cls, v: float) -> float:
         """Ensure overhead multiplier is reasonable."""
         if v < 1.0 or v > 5.0:
-            raise ValueError('overhead_multiplier must be between 1.0 and 5.0')
+            raise ValueError("overhead_multiplier must be between 1.0 and 5.0")
         return v
 
-    @field_validator('bonus_percentage')
+    @field_validator("bonus_percentage")
     @classmethod
     def validate_bonus_percentage(cls, v: Optional[float]) -> Optional[float]:
         """Ensure bonus percentage is reasonable."""
         if v is not None and (v < 0 or v > 1.0):
-            raise ValueError('bonus_percentage must be between 0 and 1.0')
+            raise ValueError("bonus_percentage must be between 0 and 1.0")
         return v
 
     def calculate_total_cost(self, context) -> float:
@@ -130,12 +130,16 @@ class Grant(BaseEntity):
         monthly_payment = 0.0
 
         for payment in self.payment_schedule:
-            if 'date' in payment and 'amount' in payment:
-                payment_date = date.fromisoformat(payment['date']) if isinstance(payment['date'], str) else payment['date']
+            if "date" in payment and "amount" in payment:
+                payment_date = (
+                    date.fromisoformat(payment["date"])
+                    if isinstance(payment["date"], str)
+                    else payment["date"]
+                )
                 payment_month = payment_date.replace(day=1)
 
                 if payment_month == current_month:
-                    monthly_payment += payment['amount']
+                    monthly_payment += payment["amount"]
 
         return monthly_payment
 
@@ -145,17 +149,18 @@ class Grant(BaseEntity):
             # If no end date, assume 2-year grant
             grant_months = 24
         else:
-            grant_months = (self.end_date.year - self.start_date.year) * 12 + \
-                         (self.end_date.month - self.start_date.month)
+            grant_months = (self.end_date.year - self.start_date.year) * 12 + (
+                self.end_date.month - self.start_date.month
+            )
 
         return self.amount / max(grant_months, 1)
 
-    @field_validator('amount')
+    @field_validator("amount")
     @classmethod
     def validate_amount(cls, v: float) -> float:
         """Ensure amount is positive."""
         if v <= 0:
-            raise ValueError('amount must be positive')
+            raise ValueError("amount must be positive")
         return v
 
     def validate_milestones(self) -> None:
@@ -163,9 +168,11 @@ class Grant(BaseEntity):
         if not self.milestones:
             return
 
-        total_milestone_amount = sum(milestone.get('amount', 0) for milestone in self.milestones)
+        total_milestone_amount = sum(milestone.get("amount", 0) for milestone in self.milestones)
         if total_milestone_amount > self.amount:
-            raise ValueError(f'Total milestone amount ({total_milestone_amount}) exceeds grant amount ({self.amount})')
+            raise ValueError(
+                f"Total milestone amount ({total_milestone_amount}) exceeds grant amount ({self.amount})"
+            )
 
 
 class Investment(BaseEntity):
@@ -197,12 +204,12 @@ class Investment(BaseEntity):
     voting_rights_per_share: Optional[float] = None
     conversion_rights: Optional[Dict[str, Any]] = None
 
-    @field_validator('amount')
+    @field_validator("amount")
     @classmethod
     def validate_amount(cls, v: float) -> float:
         """Ensure amount is positive."""
         if v <= 0:
-            raise ValueError('amount must be positive')
+            raise ValueError("amount must be positive")
         return v
 
     def calculate_monthly_disbursement(self, as_of_date: date) -> float:
@@ -223,12 +230,16 @@ class Investment(BaseEntity):
         monthly_amount = 0.0
 
         for disbursement in self.disbursement_schedule:
-            if 'date' in disbursement and 'amount' in disbursement:
-                disbursement_date = date.fromisoformat(disbursement['date']) if isinstance(disbursement['date'], str) else disbursement['date']
+            if "date" in disbursement and "amount" in disbursement:
+                disbursement_date = (
+                    date.fromisoformat(disbursement["date"])
+                    if isinstance(disbursement["date"], str)
+                    else disbursement["date"]
+                )
                 disbursement_month = disbursement_date.replace(day=1)
 
                 if disbursement_month == current_month:
-                    monthly_amount += disbursement['amount']
+                    monthly_amount += disbursement["amount"]
 
         return monthly_amount
 
@@ -243,42 +254,42 @@ class Investment(BaseEntity):
         return 0.0
 
     # Cap table validators and methods
-    @field_validator('liquidation_preference')
+    @field_validator("liquidation_preference")
     @classmethod
     def validate_liquidation_preference(cls, v: Optional[float]) -> Optional[float]:
         """Ensure liquidation preference is reasonable."""
         if v is not None and (v < 0 or v > 10):
-            raise ValueError('liquidation_preference must be between 0 and 10')
+            raise ValueError("liquidation_preference must be between 0 and 10")
         return v
 
-    @field_validator('anti_dilution_provision')
+    @field_validator("anti_dilution_provision")
     @classmethod
     def validate_anti_dilution_provision(cls, v: Optional[str]) -> Optional[str]:
         """Ensure anti-dilution provision is valid."""
         if v is not None:
-            valid_provisions = ['weighted_average', 'ratchet', 'none']
+            valid_provisions = ["weighted_average", "ratchet", "none"]
             if v.lower() not in valid_provisions:
-                raise ValueError(f'anti_dilution_provision must be one of: {valid_provisions}')
+                raise ValueError(f"anti_dilution_provision must be one of: {valid_provisions}")
             return v.lower()
         return v
 
-    @field_validator('board_seats')
+    @field_validator("board_seats")
     @classmethod
     def validate_board_seats(cls, v: Optional[int]) -> Optional[int]:
         """Ensure board seats is non-negative."""
         if v is not None and v < 0:
-            raise ValueError('board_seats cannot be negative')
+            raise ValueError("board_seats cannot be negative")
         return v
 
-    @field_validator('voting_rights_per_share')
+    @field_validator("voting_rights_per_share")
     @classmethod
     def validate_voting_rights(cls, v: Optional[float]) -> Optional[float]:
         """Ensure voting rights is reasonable."""
         if v is not None and (v < 0 or v > 100):
-            raise ValueError('voting_rights_per_share must be between 0 and 100')
+            raise ValueError("voting_rights_per_share must be between 0 and 100")
         return v
 
-    def to_funding_round(self) -> Optional['FundingRound']:
+    def to_funding_round(self) -> Optional["FundingRound"]:
         """Convert Investment to FundingRound entity for cap table analysis."""
         # Import here to avoid circular imports
         from .captable import FundingRound
@@ -288,29 +299,29 @@ class Investment(BaseEntity):
             return None
 
         round_data = {
-            'type': 'funding_round',
-            'name': self.round_name or f"{self.investor} Investment",
-            'start_date': self.start_date,
-            'round_type': self._infer_round_type(),
-            'amount_raised': self.amount,
-            'shares_issued': self.shares_issued,
-            'price_per_share': self.price_per_share,
-            'pre_money_valuation': self.pre_money_valuation,
-            'post_money_valuation': self.post_money_valuation,
-            'liquidation_preference': self.liquidation_preference or 1.0,
-            'participating': self.participating,
-            'anti_dilution_provision': self.anti_dilution_provision or 'weighted_average',
-            'board_seats_granted': self.board_seats or 0,
-            'lead_investor': self.investor,
+            "type": "funding_round",
+            "name": self.round_name or f"{self.investor} Investment",
+            "start_date": self.start_date,
+            "round_type": self._infer_round_type(),
+            "amount_raised": self.amount,
+            "shares_issued": self.shares_issued,
+            "price_per_share": self.price_per_share,
+            "pre_money_valuation": self.pre_money_valuation,
+            "post_money_valuation": self.post_money_valuation,
+            "liquidation_preference": self.liquidation_preference or 1.0,
+            "participating": self.participating,
+            "anti_dilution_provision": self.anti_dilution_provision or "weighted_average",
+            "board_seats_granted": self.board_seats or 0,
+            "lead_investor": self.investor,
         }
 
         # Add optional fields if present
         if self.end_date:
-            round_data['end_date'] = self.end_date
-        if hasattr(self, 'tags'):
-            round_data['tags'] = self.tags
-        if hasattr(self, 'notes'):
-            round_data['notes'] = self.notes
+            round_data["end_date"] = self.end_date
+        if hasattr(self, "tags"):
+            round_data["tags"] = self.tags
+        if hasattr(self, "notes"):
+            round_data["notes"] = self.notes
 
         try:
             return FundingRound(**round_data)
@@ -323,30 +334,30 @@ class Investment(BaseEntity):
         if self.round_name:
             name_lower = self.round_name.lower()
             # Check pre-seed first (before seed) to avoid false matches
-            if 'pre-seed' in name_lower or 'pre_seed' in name_lower:
-                return 'pre_seed'
-            elif 'seed' in name_lower:
-                return 'seed'
-            elif 'series a' in name_lower or 'series_a' in name_lower:
-                return 'series_a'
-            elif 'series b' in name_lower or 'series_b' in name_lower:
-                return 'series_b'
-            elif 'series c' in name_lower or 'series_c' in name_lower:
-                return 'series_c'
-            elif 'bridge' in name_lower:
-                return 'bridge'
+            if "pre-seed" in name_lower or "pre_seed" in name_lower:
+                return "pre_seed"
+            elif "seed" in name_lower:
+                return "seed"
+            elif "series a" in name_lower or "series_a" in name_lower:
+                return "series_a"
+            elif "series b" in name_lower or "series_b" in name_lower:
+                return "series_b"
+            elif "series c" in name_lower or "series_c" in name_lower:
+                return "series_c"
+            elif "bridge" in name_lower:
+                return "bridge"
 
         # Infer from amount (rough heuristics)
         if self.amount < 500000:
-            return 'pre_seed'
+            return "pre_seed"
         elif self.amount < 3000000:
-            return 'seed'
+            return "seed"
         elif self.amount < 15000000:
-            return 'series_a'
+            return "series_a"
         elif self.amount < 50000000:
-            return 'series_b'
+            return "series_b"
         else:
-            return 'series_c'
+            return "series_c"
 
     def calculate_ownership_percentage(self, total_shares_pre_investment: int) -> Optional[float]:
         """Calculate ownership percentage if shares_issued is available."""
@@ -376,17 +387,19 @@ class Investment(BaseEntity):
     def get_cap_table_summary(self) -> Dict[str, Any]:
         """Get summary of cap table relevant information."""
         return {
-            'investor': self.investor,
-            'amount': self.amount,
-            'shares_issued': self.shares_issued,
-            'price_per_share': self.price_per_share,
-            'pre_money_valuation': self.pre_money_valuation,
-            'post_money_valuation': self.post_money_valuation,
-            'liquidation_preference': self.liquidation_preference,
-            'participating': self.participating,
-            'board_seats': self.board_seats,
-            'voting_rights_per_share': self.voting_rights_per_share,
-            'has_cap_table_data': bool(self.shares_issued or self.price_per_share or self.pre_money_valuation)
+            "investor": self.investor,
+            "amount": self.amount,
+            "shares_issued": self.shares_issued,
+            "price_per_share": self.price_per_share,
+            "pre_money_valuation": self.pre_money_valuation,
+            "post_money_valuation": self.post_money_valuation,
+            "liquidation_preference": self.liquidation_preference,
+            "participating": self.participating,
+            "board_seats": self.board_seats,
+            "voting_rights_per_share": self.voting_rights_per_share,
+            "has_cap_table_data": bool(
+                self.shares_issued or self.price_per_share or self.pre_money_valuation
+            ),
         }
 
 
@@ -405,12 +418,12 @@ class Sale(BaseEntity):
     unit_price: Optional[float] = None
     delivery_date: Optional[date] = None
 
-    @field_validator('amount')
+    @field_validator("amount")
     @classmethod
     def validate_amount(cls, v: float) -> float:
         """Ensure amount is positive."""
         if v <= 0:
-            raise ValueError('amount must be positive')
+            raise ValueError("amount must be positive")
         return v
 
 
@@ -430,12 +443,12 @@ class Service(BaseEntity):
 
     contract_value: Optional[float] = None
 
-    @field_validator('monthly_amount')
+    @field_validator("monthly_amount")
     @classmethod
     def validate_monthly_amount(cls, v: float) -> float:
         """Ensure monthly amount is positive."""
         if v is not None and v <= 0:
-            raise ValueError('monthly_amount must be positive')
+            raise ValueError("monthly_amount must be positive")
         return v
 
     def calculate_monthly_revenue(self) -> float:
@@ -455,8 +468,9 @@ class Service(BaseEntity):
                 if (self.end_date - self.start_date).days >= 365:
                     return self.contract_value / 12
                 else:
-                    months = (self.end_date.year - self.start_date.year) * 12 + \
-                            (self.end_date.month - self.start_date.month)
+                    months = (self.end_date.year - self.start_date.year) * 12 + (
+                        self.end_date.month - self.start_date.month
+                    )
                     return self.contract_value / max(months, 1)
             else:
                 # Default to monthly if no end date
@@ -478,21 +492,21 @@ class Facility(BaseEntity):
     size_sqft: Optional[int] = None
     utilities_monthly: Optional[float] = None
     insurance_annual: Optional[float] = None
-    payment_frequency: str = 'monthly'
+    payment_frequency: str = "monthly"
 
-    @field_validator('monthly_cost')
+    @field_validator("monthly_cost")
     @classmethod
     def validate_monthly_cost(cls, v: float) -> float:
         """Ensure monthly cost is positive."""
         if v <= 0:
-            raise ValueError('monthly_cost must be positive')
+            raise ValueError("monthly_cost must be positive")
         return v
 
-    @field_validator('payment_frequency')
+    @field_validator("payment_frequency")
     @classmethod
     def validate_payment_frequency(cls, v: str) -> str:
         """Ensure payment frequency is valid."""
-        valid_frequencies = ['monthly', 'quarterly', 'annual']
+        valid_frequencies = ["monthly", "quarterly", "annual"]
         if v not in valid_frequencies:
             raise ValueError(f"Invalid payment frequency: {v}")
         return v
@@ -503,7 +517,7 @@ class Facility(BaseEntity):
             return 0.0
 
         # For annual payment frequency, only charge in January
-        if self.payment_frequency == 'annual':
+        if self.payment_frequency == "annual":
             if as_of_date.month == 1:
                 return self.monthly_cost
             else:
@@ -520,7 +534,7 @@ class Facility(BaseEntity):
             total += self.insurance_annual / 12
 
         # Add any other monthly costs
-        for field in ['security_monthly', 'maintenance_monthly']:
+        for field in ["security_monthly", "maintenance_monthly"]:
             value = self.get_field(field, 0)
             if value:
                 total += value
@@ -532,7 +546,7 @@ class Facility(BaseEntity):
         total = self.monthly_cost
 
         # Add utilities if it's a dictionary
-        utilities = self.get_field('utilities', {})
+        utilities = self.get_field("utilities", {})
         if isinstance(utilities, dict):
             total += sum(utilities.values())
 
@@ -540,7 +554,7 @@ class Facility(BaseEntity):
 
     def calculate_cost_per_sqft(self) -> float:
         """Calculate cost per square foot."""
-        square_footage = self.get_field('square_footage', 0)
+        square_footage = self.get_field("square_footage", 0)
         if square_footage <= 0:
             return 0.0
 
@@ -561,32 +575,32 @@ class Software(BaseEntity):
     annual_cost: Optional[float] = None  # For annual subscriptions
     purchase_price: Optional[float] = None
     useful_life_years: Optional[int] = None
-    depreciation_method: str = 'straight-line'
+    depreciation_method: str = "straight-line"
     maintenance_percentage: Optional[float] = None
 
-    @field_validator('monthly_cost')
+    @field_validator("monthly_cost")
     @classmethod
     def validate_monthly_cost(cls, v: float) -> float:
         """Ensure monthly cost is positive."""
         if v <= 0:
-            raise ValueError('monthly_cost must be positive')
+            raise ValueError("monthly_cost must be positive")
         return v
 
-    @field_validator('depreciation_method')
+    @field_validator("depreciation_method")
     @classmethod
     def validate_depreciation_method(cls, v: str) -> str:
         """Ensure depreciation method is valid."""
-        valid_methods = ['straight-line', 'declining-balance', 'sum-of-years']
+        valid_methods = ["straight-line", "declining-balance", "sum-of-years"]
         if v not in valid_methods:
             raise ValueError(f"Invalid depreciation method: {v}")
         return v
 
-    @field_validator('maintenance_percentage')
+    @field_validator("maintenance_percentage")
     @classmethod
     def validate_maintenance_percentage(cls, v: Optional[float]) -> Optional[float]:
         """Ensure maintenance percentage is reasonable."""
         if v is not None and (v < 0 or v > 1.0):
-            raise ValueError('maintenance_percentage must be between 0 and 1.0')
+            raise ValueError("maintenance_percentage must be between 0 and 1.0")
         return v
 
     def calculate_monthly_cost(self, as_of_date: date) -> float:
@@ -628,33 +642,33 @@ class Equipment(BaseEntity):
     depreciation_years: Optional[int] = None
     purchase_price: Optional[float] = None
     useful_life_years: Optional[int] = None
-    depreciation_method: str = 'straight-line'
+    depreciation_method: str = "straight-line"
     maintenance_percentage: Optional[float] = None
     maintenance_cost: Optional[float] = None
 
-    @field_validator('cost')
+    @field_validator("cost")
     @classmethod
     def validate_cost(cls, v: float) -> float:
         """Ensure cost is positive."""
         if v <= 0:
-            raise ValueError('cost must be positive')
+            raise ValueError("cost must be positive")
         return v
 
-    @field_validator('depreciation_method')
+    @field_validator("depreciation_method")
     @classmethod
     def validate_depreciation_method(cls, v: str) -> str:
         """Ensure depreciation method is valid."""
-        valid_methods = ['straight-line', 'declining-balance', 'sum-of-years']
+        valid_methods = ["straight-line", "declining-balance", "sum-of-years"]
         if v not in valid_methods:
             raise ValueError(f"Invalid depreciation method: {v}")
         return v
 
-    @field_validator('maintenance_percentage')
+    @field_validator("maintenance_percentage")
     @classmethod
     def validate_maintenance_percentage(cls, v: Optional[float]) -> Optional[float]:
         """Ensure maintenance percentage is reasonable."""
         if v is not None and (v < 0 or v > 1.0):
-            raise ValueError('maintenance_percentage must be between 0 and 1.0')
+            raise ValueError("maintenance_percentage must be between 0 and 1.0")
         return v
 
     def calculate_monthly_depreciation(self, as_of_date: date = None) -> float:
@@ -671,7 +685,7 @@ class Equipment(BaseEntity):
                 return 0.0
 
         # Calculate based on salvage value if provided
-        salvage_value = self.get_field('salvage_value', 0)
+        salvage_value = self.get_field("salvage_value", 0)
         depreciable_amount = self.purchase_price - salvage_value
 
         return depreciable_amount / (self.useful_life_years * 12)
@@ -702,19 +716,19 @@ class Project(BaseEntity):
     team_members: Optional[List[str]] = None
     status: str = "planned"
 
-    @field_validator('total_budget')
+    @field_validator("total_budget")
     @classmethod
     def validate_budget(cls, v: float) -> float:
         """Ensure total budget is positive."""
         if v <= 0:
-            raise ValueError('total_budget must be positive')
+            raise ValueError("total_budget must be positive")
         return v
 
-    @field_validator('status')
+    @field_validator("status")
     @classmethod
     def validate_status(cls, v: str) -> str:
         """Ensure status is valid."""
-        valid_statuses = ['planned', 'active', 'on-hold', 'completed', 'cancelled']
+        valid_statuses = ["planned", "active", "on-hold", "completed", "cancelled"]
         if v not in valid_statuses:
             raise ValueError(f"Invalid project status: {v}")
         return v
@@ -725,9 +739,9 @@ class Project(BaseEntity):
             return None
 
         for milestone in self.milestones:
-            if 'date' in milestone:
-                milestone_date = date.fromisoformat(milestone['date'])
-                if milestone_date <= as_of_date and milestone.get('status') != 'completed':
+            if "date" in milestone:
+                milestone_date = date.fromisoformat(milestone["date"])
+                if milestone_date <= as_of_date and milestone.get("status") != "completed":
                     return milestone
 
         return None
@@ -739,15 +753,16 @@ class Project(BaseEntity):
 
         # Simple burn rate calculation based on total budget and duration
         if self.end_date:
-            months = (self.end_date.year - self.start_date.year) * 12 + \
-                    (self.end_date.month - self.start_date.month)
+            months = (self.end_date.year - self.start_date.year) * 12 + (
+                self.end_date.month - self.start_date.month
+            )
             return self.total_budget / max(months, 1)
 
         return 0.0
 
     def calculate_budget_utilization(self) -> float:
         """Calculate budget utilization as percentage of spent vs total budget."""
-        spent = self.get_field('spent_to_date', 0)
+        spent = self.get_field("spent_to_date", 0)
         if self.total_budget == 0:
             return 0.0
         return spent / self.total_budget
@@ -758,7 +773,7 @@ class Project(BaseEntity):
 
         # Calculate milestone completion rate
         if self.milestones:
-            completed_milestones = sum(1 for m in self.milestones if m.get('completed', False))
+            completed_milestones = sum(1 for m in self.milestones if m.get("completed", False))
             milestone_completion = completed_milestones / len(self.milestones)
         else:
             milestone_completion = 1.0  # Assume healthy if no milestones
@@ -772,21 +787,21 @@ class Project(BaseEntity):
 
 # Entity type mapping for dynamic loading
 ENTITY_TYPES = {
-    'employee': Employee,
-    'grant': Grant,
-    'investment': Investment,
-    'sale': Sale,
-    'service': Service,
-    'facility': Facility,
-    'software': Software,
-    'equipment': Equipment,
-    'project': Project,
+    "employee": Employee,
+    "grant": Grant,
+    "investment": Investment,
+    "sale": Sale,
+    "service": Service,
+    "facility": Facility,
+    "software": Software,
+    "equipment": Equipment,
+    "project": Project,
 }
 
 
 def create_entity(data: Dict[str, Any]) -> BaseEntity:
     """Create the appropriate entity type from a dictionary."""
-    entity_type = data.get('type', '').lower()
+    entity_type = data.get("type", "").lower()
 
     if entity_type in ENTITY_TYPES:
         entity_class = ENTITY_TYPES[entity_type]

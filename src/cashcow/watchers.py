@@ -16,8 +16,9 @@ from .validation import EntityValidator
 class EntityFileHandler(FileSystemEventHandler):
     """Handler for entity file system events."""
 
-    def __init__(self, callback: Callable[[str, str], None],
-                 validator: Optional[EntityValidator] = None):
+    def __init__(
+        self, callback: Callable[[str, str], None], validator: Optional[EntityValidator] = None
+    ):
         """Initialize handler.
 
         Args:
@@ -34,7 +35,7 @@ class EntityFileHandler(FileSystemEventHandler):
             return
 
         file_path = event.src_path
-        if not file_path.endswith('.yaml'):
+        if not file_path.endswith(".yaml"):
             return
 
         # Debounce rapid changes
@@ -44,7 +45,7 @@ class EntityFileHandler(FileSystemEventHandler):
                 return
 
         self.last_modified[file_path] = now
-        self.callback('modified', file_path)
+        self.callback("modified", file_path)
 
     def on_created(self, event):
         """Handle file creation events."""
@@ -52,8 +53,8 @@ class EntityFileHandler(FileSystemEventHandler):
             return
 
         file_path = event.src_path
-        if file_path.endswith('.yaml'):
-            self.callback('created', file_path)
+        if file_path.endswith(".yaml"):
+            self.callback("created", file_path)
 
     def on_deleted(self, event):
         """Handle file deletion events."""
@@ -61,16 +62,19 @@ class EntityFileHandler(FileSystemEventHandler):
             return
 
         file_path = event.src_path
-        if file_path.endswith('.yaml'):
-            self.callback('deleted', file_path)
+        if file_path.endswith(".yaml"):
+            self.callback("deleted", file_path)
 
 
 class EntityFileWatcher:
     """Monitors entity files for changes and provides validation."""
 
-    def __init__(self, entities_dir: str = "entities",
-                 auto_validate: bool = True,
-                 git_integration: bool = True):
+    def __init__(
+        self,
+        entities_dir: str = "entities",
+        auto_validate: bool = True,
+        git_integration: bool = True,
+    ):
         """Initialize file watcher.
 
         Args:
@@ -167,15 +171,15 @@ class EntityFileWatcher:
 
         # Log the change
         change_record = {
-            'timestamp': datetime.now().isoformat(),
-            'event_type': event_type,
-            'file_path': file_path,
-            'file_name': Path(file_path).name
+            "timestamp": datetime.now().isoformat(),
+            "event_type": event_type,
+            "file_path": file_path,
+            "file_name": Path(file_path).name,
         }
         self.change_log.append(change_record)
 
         # Validate if auto-validation is enabled
-        if self.auto_validate and event_type in ['modified', 'created']:
+        if self.auto_validate and event_type in ["modified", "created"]:
             self._validate_file(file_path)
 
         # Git integration
@@ -226,6 +230,7 @@ class EntityFileWatcher:
                 with open(yaml_file) as f:
                     content = f.read()
                     import hashlib
+
                     file_hash = hashlib.md5(content.encode()).hexdigest()
                     self.file_hashes[str(yaml_file)] = file_hash
             except Exception as e:
@@ -238,8 +243,9 @@ class EntityFileWatcher:
             from pathlib import Path
 
             # Check if we're in a git repo
-            result = subprocess.run(['git', 'rev-parse', '--git-dir'],
-                                  capture_output=True, text=True)
+            result = subprocess.run(
+                ["git", "rev-parse", "--git-dir"], capture_output=True, text=True
+            )
             if result.returncode != 0:
                 return
 
@@ -247,9 +253,8 @@ class EntityFileWatcher:
             rel_path = Path(file_path).relative_to(Path.cwd())
 
             # Add to git staging (optional)
-            if event_type in ['modified', 'created']:
-                subprocess.run(['git', 'add', str(rel_path)],
-                             capture_output=True)
+            if event_type in ["modified", "created"]:
+                subprocess.run(["git", "add", str(rel_path)], capture_output=True)
 
         except Exception as e:
             # Git integration is optional, so just log errors
@@ -286,7 +291,7 @@ class AsyncEntityWatcher:
 
     def _queue_validation(self, event_type: str, file_path: str, metadata: dict):
         """Queue file for async validation."""
-        if event_type in ['modified', 'created']:
+        if event_type in ["modified", "created"]:
             asyncio.create_task(self.validation_queue.put((file_path, metadata)))
 
     async def _validation_worker(self):
@@ -296,7 +301,7 @@ class AsyncEntityWatcher:
                 file_path, metadata = await self.validation_queue.get()
 
                 # Validate file
-                loop = asyncio.get_event_loop()
+                loop = asyncio.get_running_loop()
                 await loop.run_in_executor(None, self.watcher._validate_file, file_path)
 
                 self.validation_queue.task_done()
@@ -307,9 +312,9 @@ class AsyncEntityWatcher:
                 print(f"Error in validation worker: {e}")
 
 
-def create_file_watcher(entities_dir: str = "entities",
-                       auto_validate: bool = True,
-                       git_integration: bool = True) -> EntityFileWatcher:
+def create_file_watcher(
+    entities_dir: str = "entities", auto_validate: bool = True, git_integration: bool = True
+) -> EntityFileWatcher:
     """Create and configure a file watcher.
 
     Args:
@@ -323,9 +328,9 @@ def create_file_watcher(entities_dir: str = "entities",
     return EntityFileWatcher(entities_dir, auto_validate, git_integration)
 
 
-def start_watching(entities_dir: str = "entities",
-                  auto_validate: bool = True,
-                  git_integration: bool = True):
+def start_watching(
+    entities_dir: str = "entities", auto_validate: bool = True, git_integration: bool = True
+):
     """Start watching entity files (blocking).
 
     Args:

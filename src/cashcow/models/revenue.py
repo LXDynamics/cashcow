@@ -32,20 +32,20 @@ class Grant(BaseEntity):
     # Performance metrics
     milestones: Optional[List[Dict[str, Any]]] = None
 
-    @field_validator('amount')
+    @field_validator("amount")
     @classmethod
     def validate_amount(cls, v: float) -> float:
         """Ensure amount is positive."""
         if v <= 0:
-            raise ValueError('amount must be positive')
+            raise ValueError("amount must be positive")
         return v
 
-    @field_validator('indirect_cost_rate')
+    @field_validator("indirect_cost_rate")
     @classmethod
     def validate_indirect_rate(cls, v: float) -> float:
         """Ensure indirect cost rate is reasonable."""
         if v < 0 or v > 1.0:
-            raise ValueError('indirect_cost_rate must be between 0 and 1.0')
+            raise ValueError("indirect_cost_rate must be between 0 and 1.0")
         return v
 
     def calculate_monthly_disbursement(self, as_of_date: date) -> float:
@@ -66,12 +66,16 @@ class Grant(BaseEntity):
         monthly_payment = 0.0
 
         for payment in self.payment_schedule:
-            if 'date' in payment and 'amount' in payment:
-                payment_date = date.fromisoformat(payment['date']) if isinstance(payment['date'], str) else payment['date']
+            if "date" in payment and "amount" in payment:
+                payment_date = (
+                    date.fromisoformat(payment["date"])
+                    if isinstance(payment["date"], str)
+                    else payment["date"]
+                )
                 payment_month = payment_date.replace(day=1)
 
                 if payment_month == current_month:
-                    monthly_payment += payment['amount']
+                    monthly_payment += payment["amount"]
 
         return monthly_payment
 
@@ -81,8 +85,9 @@ class Grant(BaseEntity):
             # If no end date, assume 2-year grant
             grant_months = 24
         else:
-            grant_months = (self.end_date.year - self.start_date.year) * 12 + \
-                         (self.end_date.month - self.start_date.month)
+            grant_months = (self.end_date.year - self.start_date.year) * 12 + (
+                self.end_date.month - self.start_date.month
+            )
 
         return self.amount / max(grant_months, 1)
 
@@ -96,11 +101,15 @@ class Grant(BaseEntity):
         completed_milestones = []
 
         for milestone in self.milestones:
-            if 'date' in milestone:
-                milestone_date = date.fromisoformat(milestone['date']) if isinstance(milestone['date'], str) else milestone['date']
-                status = milestone.get('status', 'planned')
+            if "date" in milestone:
+                milestone_date = (
+                    date.fromisoformat(milestone["date"])
+                    if isinstance(milestone["date"], str)
+                    else milestone["date"]
+                )
+                status = milestone.get("status", "planned")
 
-                if status == 'completed':
+                if status == "completed":
                     completed_milestones.append(milestone)
                 elif milestone_date <= as_of_date:
                     current_milestones.append(milestone)
@@ -108,9 +117,9 @@ class Grant(BaseEntity):
                     upcoming_milestones.append(milestone)
 
         return {
-            'current': current_milestones,
-            'upcoming': upcoming_milestones,
-            'completed': completed_milestones,
+            "current": current_milestones,
+            "upcoming": upcoming_milestones,
+            "completed": completed_milestones,
         }
 
 
@@ -159,12 +168,16 @@ class Investment(BaseEntity):
         monthly_amount = 0.0
 
         for disbursement in self.disbursement_schedule:
-            if 'date' in disbursement and 'amount' in disbursement:
-                disbursement_date = date.fromisoformat(disbursement['date']) if isinstance(disbursement['date'], str) else disbursement['date']
+            if "date" in disbursement and "amount" in disbursement:
+                disbursement_date = (
+                    date.fromisoformat(disbursement["date"])
+                    if isinstance(disbursement["date"], str)
+                    else disbursement["date"]
+                )
                 disbursement_month = disbursement_date.replace(day=1)
 
                 if disbursement_month == current_month:
-                    monthly_amount += disbursement['amount']
+                    monthly_amount += disbursement["amount"]
 
         return monthly_amount
 
@@ -218,12 +231,16 @@ class Sale(BaseEntity):
         monthly_revenue = 0.0
 
         for payment in self.payment_schedule:
-            if 'date' in payment and 'amount' in payment:
-                payment_date = date.fromisoformat(payment['date']) if isinstance(payment['date'], str) else payment['date']
+            if "date" in payment and "amount" in payment:
+                payment_date = (
+                    date.fromisoformat(payment["date"])
+                    if isinstance(payment["date"], str)
+                    else payment["date"]
+                )
                 payment_month = payment_date.replace(day=1)
 
                 if payment_month == current_month:
-                    monthly_revenue += payment['amount']
+                    monthly_revenue += payment["amount"]
 
         return monthly_revenue
 
@@ -263,12 +280,12 @@ class Service(BaseEntity):
     # Performance metrics
     sla_requirements: Optional[Dict[str, Any]] = None
 
-    @field_validator('monthly_amount')
+    @field_validator("monthly_amount")
     @classmethod
     def validate_monthly_amount(cls, v: float) -> float:
         """Ensure monthly amount is positive."""
         if v <= 0:
-            raise ValueError('monthly_amount must be positive')
+            raise ValueError("monthly_amount must be positive")
         return v
 
     def calculate_monthly_revenue(self, as_of_date: date) -> float:
@@ -278,8 +295,9 @@ class Service(BaseEntity):
 
         # Check if we're past minimum commitment
         if self.minimum_commitment_months:
-            months_active = (as_of_date.year - self.start_date.year) * 12 + \
-                          (as_of_date.month - self.start_date.month)
+            months_active = (as_of_date.year - self.start_date.year) * 12 + (
+                as_of_date.month - self.start_date.month
+            )
 
             if months_active >= self.minimum_commitment_months and self.end_date:
                 # Check if contract has ended
@@ -297,16 +315,19 @@ class Service(BaseEntity):
 
     def get_service_metrics(self, as_of_date: date) -> Dict[str, Any]:
         """Get service performance metrics."""
-        months_active = (as_of_date.year - self.start_date.year) * 12 + \
-                       (as_of_date.month - self.start_date.month) + 1
+        months_active = (
+            (as_of_date.year - self.start_date.year) * 12
+            + (as_of_date.month - self.start_date.month)
+            + 1
+        )
 
         total_revenue = self.monthly_amount * months_active
 
         return {
-            'months_active': months_active,
-            'total_revenue': total_revenue,
-            'monthly_revenue': self.monthly_amount,
-            'is_active': self.is_active(as_of_date),
-            'customer': self.customer,
-            'service_type': self.service_type,
+            "months_active": months_active,
+            "total_revenue": total_revenue,
+            "monthly_revenue": self.monthly_amount,
+            "is_active": self.is_active(as_of_date),
+            "customer": self.customer,
+            "service_type": self.service_type,
         }

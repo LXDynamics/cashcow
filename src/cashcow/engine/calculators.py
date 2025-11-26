@@ -30,9 +30,13 @@ class CalculatorRegistry:
         self._calculators: Dict[str, Dict[str, Callable]] = {}
         self._calculator_metadata: Dict[str, Dict[str, Dict[str, Any]]] = {}
 
-    def register(self, entity_type: str, calculator_name: str,
-                description: Optional[str] = None,
-                dependencies: Optional[List[str]] = None):
+    def register(
+        self,
+        entity_type: str,
+        calculator_name: str,
+        description: Optional[str] = None,
+        dependencies: Optional[List[str]] = None,
+    ):
         """Decorator to register a calculator function.
 
         Args:
@@ -41,6 +45,7 @@ class CalculatorRegistry:
             description: Optional description of what the calculator does
             dependencies: Optional list of other calculators this depends on
         """
+
         def decorator(func: Callable) -> Callable:
             # Initialize entity type if not exists
             if entity_type not in self._calculators:
@@ -52,9 +57,9 @@ class CalculatorRegistry:
 
             # Store metadata
             self._calculator_metadata[entity_type][calculator_name] = {
-                'description': description or func.__doc__ or '',
-                'dependencies': dependencies or [],
-                'function': func.__name__,
+                "description": description or func.__doc__ or "",
+                "dependencies": dependencies or [],
+                "function": func.__name__,
             }
 
             return func
@@ -96,10 +101,7 @@ class CalculatorRegistry:
         if entity_type:
             return {entity_type: list(self._calculators.get(entity_type, {}).keys())}
 
-        return {
-            et: list(calcs.keys())
-            for et, calcs in self._calculators.items()
-        }
+        return {et: list(calcs.keys()) for et, calcs in self._calculators.items()}
 
     def get_calculator_metadata(self, entity_type: str, calculator_name: str) -> Dict[str, Any]:
         """Get metadata for a calculator.
@@ -113,8 +115,9 @@ class CalculatorRegistry:
         """
         return self._calculator_metadata.get(entity_type, {}).get(calculator_name, {})
 
-    def calculate(self, entity: BaseEntity, calculator_name: str,
-                 context: Dict[str, Any]) -> Optional[float]:
+    def calculate(
+        self, entity: BaseEntity, calculator_name: str, context: Dict[str, Any]
+    ) -> Optional[float]:
         """Calculate a value using a named calculator.
 
         Args:
@@ -165,7 +168,7 @@ class CalculatorRegistry:
             List of missing dependencies
         """
         metadata = self.get_calculator_metadata(entity_type, calculator_name)
-        dependencies = metadata.get('dependencies', [])
+        dependencies = metadata.get("dependencies", [])
 
         missing = []
         available_calculators = self.get_calculators(entity_type)
@@ -180,11 +183,13 @@ class CalculatorRegistry:
 class CalculationContext:
     """Context for calculations."""
 
-    def __init__(self,
-                 as_of_date: date,
-                 scenario: str = "baseline",
-                 include_projections: bool = True,
-                 additional_params: Optional[Dict[str, Any]] = None):
+    def __init__(
+        self,
+        as_of_date: date,
+        scenario: str = "baseline",
+        include_projections: bool = True,
+        additional_params: Optional[Dict[str, Any]] = None,
+    ):
         """Initialize calculation context.
 
         Args:
@@ -201,10 +206,10 @@ class CalculationContext:
     def to_dict(self) -> Dict[str, Any]:
         """Convert context to dictionary for passing to calculators."""
         return {
-            'as_of_date': self.as_of_date,
-            'scenario': self.scenario,
-            'include_projections': self.include_projections,
-            **self.additional_params
+            "as_of_date": self.as_of_date,
+            "scenario": self.scenario,
+            "include_projections": self.include_projections,
+            **self.additional_params,
         }
 
 
@@ -254,9 +259,12 @@ def get_calculator_registry() -> CalculatorRegistry:
     return _calculator_registry
 
 
-def register_calculator(entity_type: str, name: str,
-                       description: Optional[str] = None,
-                       dependencies: Optional[List[str]] = None):
+def register_calculator(
+    entity_type: str,
+    name: str,
+    description: Optional[str] = None,
+    dependencies: Optional[List[str]] = None,
+):
     """Decorator to register a calculator with the global registry.
 
     Args:

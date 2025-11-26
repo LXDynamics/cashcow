@@ -4,14 +4,17 @@ Mock implementation for development.
 """
 
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from fastapi import APIRouter, Depends, Query
 
 # Create router
 router = APIRouter(prefix="/calculations", tags=["calculations"])
 
+
 def get_current_user():
     """Mock user for development."""
     return {"user_id": "dev-user", "username": "developer"}
+
 
 # Mock KPI data
 MOCK_KPIS = [
@@ -22,7 +25,7 @@ MOCK_KPIS = [
         "change": 0.125,
         "change_period": "month",
         "trend": "up",
-        "category": "revenue"
+        "category": "revenue",
     },
     {
         "name": "Total Cash Available",
@@ -31,7 +34,7 @@ MOCK_KPIS = [
         "change": -0.045,
         "change_period": "month",
         "trend": "down",
-        "category": "cash_flow"
+        "category": "cash_flow",
     },
     {
         "name": "Burn Rate",
@@ -40,7 +43,7 @@ MOCK_KPIS = [
         "change": -0.08,
         "change_period": "month",
         "trend": "down",
-        "category": "expenses"
+        "category": "expenses",
     },
     {
         "name": "Runway",
@@ -49,7 +52,7 @@ MOCK_KPIS = [
         "change": 0.15,
         "change_period": "month",
         "trend": "up",
-        "category": "cash_flow"
+        "category": "cash_flow",
     },
     {
         "name": "Employee Count",
@@ -58,7 +61,7 @@ MOCK_KPIS = [
         "change": 0.0,
         "change_period": "month",
         "trend": "stable",
-        "category": "expenses"
+        "category": "expenses",
     },
     {
         "name": "Revenue Growth Rate",
@@ -67,8 +70,8 @@ MOCK_KPIS = [
         "change": 0.032,
         "change_period": "month",
         "trend": "up",
-        "category": "revenue"
-    }
+        "category": "revenue",
+    },
 ]
 
 # Mock forecast data
@@ -80,15 +83,15 @@ MOCK_FORECAST = {
             "expenses": 125000,
             "net_cash_flow": -40000,
             "cumulative_cash_flow": -40000,
-            "burn_rate": 40000
+            "burn_rate": 40000,
         },
         {
-            "month": "2024-02", 
+            "month": "2024-02",
             "revenue": 92000,
             "expenses": 128000,
             "net_cash_flow": -36000,
             "cumulative_cash_flow": -76000,
-            "burn_rate": 36000
+            "burn_rate": 36000,
         },
         {
             "month": "2024-03",
@@ -96,7 +99,7 @@ MOCK_FORECAST = {
             "expenses": 132000,
             "net_cash_flow": 33000,
             "cumulative_cash_flow": -43000,
-            "burn_rate": 0
+            "burn_rate": 0,
         },
         {
             "month": "2024-04",
@@ -104,7 +107,7 @@ MOCK_FORECAST = {
             "expenses": 135000,
             "net_cash_flow": -30000,
             "cumulative_cash_flow": -73000,
-            "burn_rate": 30000
+            "burn_rate": 30000,
         },
         {
             "month": "2024-05",
@@ -112,7 +115,7 @@ MOCK_FORECAST = {
             "expenses": 138000,
             "net_cash_flow": -26000,
             "cumulative_cash_flow": -99000,
-            "burn_rate": 26000
+            "burn_rate": 26000,
         },
         {
             "month": "2024-06",
@@ -120,81 +123,69 @@ MOCK_FORECAST = {
             "expenses": 142000,
             "net_cash_flow": 133000,
             "cumulative_cash_flow": 34000,
-            "burn_rate": 0
-        }
+            "burn_rate": 0,
+        },
     ],
     "summary": {
         "total_revenue": 834000,
         "total_expenses": 800000,
         "net_cash_flow": 34000,
         "average_burn_rate": 22000,
-        "runway_months": 18.5
-    }
+        "runway_months": 18.5,
+    },
 }
 
+
 @router.get("/kpis")
-async def get_kpis(
-    current_user: dict = Depends(get_current_user)
-):
+async def get_kpis(current_user: dict = Depends(get_current_user)):
     """
     Get Key Performance Indicators.
     """
-    return {
-        "success": True,
-        "data": MOCK_KPIS
-    }
+    return {"success": True, "data": MOCK_KPIS}
+
 
 @router.get("/forecast")
 async def get_forecast(
     months: Optional[int] = Query(12, description="Number of months to forecast"),
     scenario: Optional[str] = Query("baseline", description="Scenario name"),
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Generate cash flow forecast.
     """
     # Simulate different scenarios
     forecast_data = MOCK_FORECAST.copy()
-    
+
     if scenario == "optimistic":
         # Increase revenue by 20%
         for month in forecast_data["months"]:
             month["revenue"] = int(month["revenue"] * 1.2)
             month["net_cash_flow"] = month["revenue"] - month["expenses"]
-            
+
     elif scenario == "conservative":
         # Decrease revenue by 15%
         for month in forecast_data["months"]:
             month["revenue"] = int(month["revenue"] * 0.85)
             month["net_cash_flow"] = month["revenue"] - month["expenses"]
-    
+
     # Adjust number of months
     if months != 6:
         forecast_data["months"] = forecast_data["months"][:months]
-    
-    return {
-        "success": True,
-        "data": forecast_data
-    }
+
+    return {"success": True, "data": forecast_data}
+
 
 @router.post("/recalculate")
-async def recalculate_metrics(
-    current_user: dict = Depends(get_current_user)
-):
+async def recalculate_metrics(current_user: dict = Depends(get_current_user)):
     """
     Trigger recalculation of all metrics.
     """
     # In a real implementation, this would trigger background calculation jobs
-    return {
-        "success": True,
-        "message": "Recalculation started",
-        "job_id": "calc_12345"
-    }
+    return {"success": True, "message": "Recalculation started", "job_id": "calc_12345"}
+
 
 @router.get("/status")
-async def get_calculation_status(
-    current_user: dict = Depends(get_current_user)
-):
+async def get_calculation_status(current_user: dict = Depends(get_current_user)):
     """
     Get calculation status.
     """
@@ -203,6 +194,6 @@ async def get_calculation_status(
         "data": {
             "status": "completed",
             "last_calculation": "2024-07-20T12:30:00Z",
-            "next_scheduled": "2024-07-20T18:00:00Z"
-        }
+            "next_scheduled": "2024-07-20T18:00:00Z",
+        },
     }

@@ -10,14 +10,12 @@ from typing import AsyncGenerator, Generator
 
 import pytest
 import pytest_asyncio
-from fastapi.testclient import TestClient
-from httpx import AsyncClient
+from cashcow.models import create_entity
+from cashcow.storage.yaml_loader import YamlEntityLoader
 
 # Import the web application
-from cashcow.web.api import create_app
-from cashcow.web.api.main import app as main_app
-from cashcow.storage.yaml_loader import YamlEntityLoader
-from cashcow.models import create_entity
+from fastapi.testclient import TestClient
+from httpx import AsyncClient
 
 
 @pytest.fixture(scope="session")
@@ -33,17 +31,17 @@ def temp_entities_dir() -> Generator[Path, None, None]:
     """Create a temporary directory for test entities."""
     with tempfile.TemporaryDirectory() as temp_dir:
         entities_path = Path(temp_dir)
-        
+
         # Create subdirectories for entity types
         for category in ["revenue", "expenses", "projects"]:
             (entities_path / category).mkdir(exist_ok=True)
-            
+
         for entity_type in ["grants", "investments", "sales", "services"]:
             (entities_path / "revenue" / entity_type).mkdir(exist_ok=True)
-            
+
         for entity_type in ["employees", "facilities", "operations", "software", "equipment"]:
             (entities_path / "expenses" / entity_type).mkdir(exist_ok=True)
-            
+
         yield entities_path
 
 
@@ -51,46 +49,52 @@ def temp_entities_dir() -> Generator[Path, None, None]:
 def sample_entities(temp_entities_dir: Path) -> dict:
     """Create sample entities for testing."""
     loader = YamlEntityLoader(temp_entities_dir)
-    
+
     # Create sample entities
     entities = {}
-    
+
     # Grant entity
-    grant = create_entity({
-        'type': 'grant',
-        'name': 'Test NASA SBIR',
-        'start_date': '2024-01-01',
-        'amount': 500000,
-        'agency': 'NASA',
-        'program': 'SBIR',
-        'tags': ['test', 'grant']
-    })
-    entities['grant'] = loader.save_entity(grant)
-    
+    grant = create_entity(
+        {
+            "type": "grant",
+            "name": "Test NASA SBIR",
+            "start_date": "2024-01-01",
+            "amount": 500000,
+            "agency": "NASA",
+            "program": "SBIR",
+            "tags": ["test", "grant"],
+        }
+    )
+    entities["grant"] = loader.save_entity(grant)
+
     # Employee entity
-    employee = create_entity({
-        'type': 'employee',
-        'name': 'Test Engineer',
-        'start_date': '2024-01-01',
-        'salary': 100000,
-        'position': 'Software Engineer',
-        'department': 'Engineering',
-        'tags': ['test', 'employee']
-    })
-    entities['employee'] = loader.save_entity(employee)
-    
+    employee = create_entity(
+        {
+            "type": "employee",
+            "name": "Test Engineer",
+            "start_date": "2024-01-01",
+            "salary": 100000,
+            "position": "Software Engineer",
+            "department": "Engineering",
+            "tags": ["test", "employee"],
+        }
+    )
+    entities["employee"] = loader.save_entity(employee)
+
     # Investment entity
-    investment = create_entity({
-        'type': 'investment',
-        'name': 'Test Series A',
-        'start_date': '2024-02-01',
-        'amount': 1000000,
-        'investor': 'Test Ventures',
-        'round_type': 'series_a',
-        'tags': ['test', 'investment']
-    })
-    entities['investment'] = loader.save_entity(investment)
-    
+    investment = create_entity(
+        {
+            "type": "investment",
+            "name": "Test Series A",
+            "start_date": "2024-02-01",
+            "amount": 1000000,
+            "investor": "Test Ventures",
+            "round_type": "series_a",
+            "tags": ["test", "investment"],
+        }
+    )
+    entities["investment"] = loader.save_entity(investment)
+
     return entities
 
 
@@ -100,9 +104,10 @@ def test_app():
     # Set test environment variables
     os.environ["DEVELOPMENT_MODE"] = "true"
     os.environ["CASHCOW_ENTITIES_DIR"] = "./test_entities"
-    
+
     # Use the main app which includes all routes
     from cashcow.web.api.main import app
+
     return app
 
 
@@ -123,10 +128,7 @@ async def async_test_client(test_app) -> AsyncGenerator[AsyncClient, None]:
 @pytest.fixture
 def auth_headers() -> dict:
     """Create authentication headers for test requests."""
-    return {
-        "Authorization": "Bearer test-token",
-        "Content-Type": "application/json"
-    }
+    return {"Authorization": "Bearer test-token", "Content-Type": "application/json"}
 
 
 @pytest.fixture
@@ -137,12 +139,12 @@ def mock_user() -> dict:
         "username": "testuser",
         "permissions": [
             "READ_ENTITIES",
-            "WRITE_ENTITIES", 
+            "WRITE_ENTITIES",
             "DELETE_ENTITIES",
             "READ_REPORTS",
-            "RUN_CALCULATIONS"
+            "RUN_CALCULATIONS",
         ],
-        "is_admin": True
+        "is_admin": True,
     }
 
 
@@ -159,7 +161,7 @@ def sample_grant_data() -> dict:
         "program": "SBIR",
         "grant_number": "TEST123",
         "indirect_cost_rate": 0.25,
-        "tags": ["api-test", "grant"]
+        "tags": ["api-test", "grant"],
     }
 
 
@@ -175,7 +177,7 @@ def sample_employee_data() -> dict:
         "department": "Engineering",
         "overhead_multiplier": 1.4,
         "equity_eligible": True,
-        "tags": ["api-test", "employee"]
+        "tags": ["api-test", "employee"],
     }
 
 
@@ -189,7 +191,7 @@ def sample_kpi_data() -> list:
             "unit": "$",
             "category": "revenue",
             "trend": "up",
-            "change": 0.15
+            "change": 0.15,
         },
         {
             "name": "Monthly Burn Rate",
@@ -197,7 +199,7 @@ def sample_kpi_data() -> list:
             "unit": "$/month",
             "category": "cash_flow",
             "trend": "down",
-            "change": -0.08
+            "change": -0.08,
         },
         {
             "name": "Employee Count",
@@ -205,8 +207,8 @@ def sample_kpi_data() -> list:
             "unit": "count",
             "category": "operations",
             "trend": "up",
-            "change": 0.20
-        }
+            "change": 0.20,
+        },
     ]
 
 
@@ -221,7 +223,7 @@ def sample_forecast_data() -> dict:
                 "expenses": 120000,
                 "net_cash_flow": -20000,
                 "cumulative_cash_flow": -20000,
-                "burn_rate": 20000
+                "burn_rate": 20000,
             },
             {
                 "month": "2024-02",
@@ -229,7 +231,7 @@ def sample_forecast_data() -> dict:
                 "expenses": 125000,
                 "net_cash_flow": -15000,
                 "cumulative_cash_flow": -35000,
-                "burn_rate": 15000
+                "burn_rate": 15000,
             },
             {
                 "month": "2024-03",
@@ -237,16 +239,16 @@ def sample_forecast_data() -> dict:
                 "expenses": 130000,
                 "net_cash_flow": 20000,
                 "cumulative_cash_flow": -15000,
-                "burn_rate": 0
-            }
+                "burn_rate": 0,
+            },
         ],
         "summary": {
             "total_revenue": 360000,
             "total_expenses": 375000,
             "net_cash_flow": -15000,
             "average_burn_rate": 11667,
-            "runway_months": 18
-        }
+            "runway_months": 18,
+        },
     }
 
 
@@ -256,19 +258,21 @@ def performance_test_entities(temp_entities_dir: Path) -> list:
     """Create multiple entities for performance testing."""
     loader = YamlEntityLoader(temp_entities_dir)
     entities = []
-    
+
     # Create 50 test entities
     for i in range(50):
-        entity = create_entity({
-            'type': 'employee',
-            'name': f'Performance Test Employee {i}',
-            'start_date': '2024-01-01',
-            'salary': 80000 + (i * 1000),
-            'position': f'Engineer {i}',
-            'department': 'Engineering',
-            'tags': ['performance-test']
-        })
+        entity = create_entity(
+            {
+                "type": "employee",
+                "name": f"Performance Test Employee {i}",
+                "start_date": "2024-01-01",
+                "salary": 80000 + (i * 1000),
+                "position": f"Engineer {i}",
+                "department": "Engineering",
+                "tags": ["performance-test"],
+            }
+        )
         saved_entity = loader.save_entity(entity)
         entities.append(saved_entity)
-    
+
     return entities
